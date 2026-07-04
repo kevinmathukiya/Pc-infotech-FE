@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand-blue: #1b4965;
+  --color-brand-blue-dark: #123348;
+  --color-brand-red: #f25c54;
+  --color-brand-red-dark: #d64a42;
+  --color-brand-red-light: #fef2f2;
+}
+
+:root {
+  --background: #f8fafc; /* Slate 50 */
+  --foreground: #0f172a; /* Slate 900 */
+  --card-bg: rgba(255, 255, 255, 0.7);
+  --card-border: rgba(27, 73, 101, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --background: #0b0f17; /* Very deep blue-slate */
+    --foreground: #f1f5f9; /* Slate 100 */
+    --card-bg: rgba(15, 23, 42, 0.6);
+    --card-border: rgba(242, 92, 84, 0.15);
+  }
+}
+
+:root.dark {
+  --background: #0b0f17; /* Very deep blue-slate */
+  --foreground: #f1f5f9; /* Slate 100 */
+  --card-bg: rgba(15, 23, 42, 0.6);
+  --card-border: rgba(242, 92, 84, 0.15);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* Glassmorphism helpers */
+.glass-panel {
+  background: var(--card-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+}
+
+.glass-nav {
+  background: rgba(var(--background), 0.7);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--card-border);
+}
+
+/* Custom glow effects */
+.glow-blue {
+  box-shadow: 0 0 20px rgba(27, 73, 101, 0.15);
+}
+
+.glow-red {
+  box-shadow: 0 0 20px rgba(242, 92, 84, 0.15);
+}
+
+.glow-hover:hover {
+  box-shadow: 0 10px 30px -10px rgba(27, 73, 101, 0.25);
+  transform: translateY(-2px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) ::-webkit-scrollbar-thumb {
+    background: #334155;
+  }
+  :root:not(.light) ::-webkit-scrollbar-thumb:hover {
+    background: #475569;
+  }
+}
+
+:root.dark ::-webkit-scrollbar-thumb {
+  background: #334155;
+}
+:root.dark ::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}
+
+/* Animations */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(242, 92, 84, 0.7);
+  }
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(242, 92, 84, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(242, 92, 84, 0);
+  }
+}
+
+.pulse-action {
+  animation: pulse-ring 2s infinite;
+}
