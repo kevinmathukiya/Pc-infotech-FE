@@ -8,7 +8,7 @@ export const branchService = {
    * Purpose: Fetch address, map, and contact details of all branches.
    */
   getAllBranches: async (): Promise<ApiResponse<GetBranchesResponseData>> => {
-    return axiosInstance.get('/branches');
+    return axiosInstance.get('/api/v1/branches');
   },
 };
 

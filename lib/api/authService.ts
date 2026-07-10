@@ -7,7 +7,7 @@ export const authService = {
    * POST /auth/forgot-password
    */
   forgotPassword: async (email: string): Promise<ApiResponse<any>> => {
-    return axiosInstance.post('/auth/forgot-password', { email });
+    return axiosInstance.post('/api/v1/auth/forgot-password', { email });
   },
 
   /**
@@ -15,7 +15,7 @@ export const authService = {
    * POST /auth/verify-otp
    */
   verifyOtp: async (email: string, otp: string): Promise<ApiResponse<{ resetToken: string }>> => {
-    return axiosInstance.post('/auth/verify-otp', { email, otp });
+    return axiosInstance.post('/api/v1/auth/verify-otp', { email, otp });
   },
 
   /**
@@ -23,7 +23,7 @@ export const authService = {
    * POST /auth/reset-password
    */
   resetPassword: async (data: { token: string; password: string }): Promise<ApiResponse<any>> => {
-    return axiosInstance.post('/auth/reset-password', data);
+    return axiosInstance.post('/api/v1/auth/reset-password', data);
   },
 };
 

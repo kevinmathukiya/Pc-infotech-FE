@@ -8,7 +8,7 @@ export const sparePartService = {
    * Purpose: Fetch and filter spare parts list with pagination.
    */
   getAllSpareParts: async (params?: GetSparePartsParams): Promise<ApiResponse<GetSparePartsResponseData>> => {
-    const url = params?.search ? '/spare-parts/search' : '/spare-parts';
+    const url = params?.search ? '/api/v1/spare-parts/search' : '/api/v1/spare-parts';
     return axiosInstance.get(url, { params });
   },
 
@@ -18,7 +18,7 @@ export const sparePartService = {
    * Purpose: Fetch spare parts belonging to a parent product ID.
    */
   getSparePartsByProduct: async (productId: string): Promise<ApiResponse<{ spareParts: ISparePart[] }>> => {
-    return axiosInstance.get(`/products/${productId}/spare-parts`);
+    return axiosInstance.get(`/api/v1/products/${productId}/spare-parts`);
   },
 
   /**
@@ -27,7 +27,7 @@ export const sparePartService = {
    * Purpose: Fetch single spare part details.
    */
   getSparePartByIdOrSlug: async (idOrSlug: string): Promise<ApiResponse<{ sparePart: ISparePart }>> => {
-    return axiosInstance.get(`/spare-parts/${idOrSlug}`);
+    return axiosInstance.get(`/api/v1/spare-parts/${idOrSlug}`);
   },
 };
 

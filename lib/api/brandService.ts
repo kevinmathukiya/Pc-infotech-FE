@@ -8,7 +8,7 @@ export const brandService = {
    * Purpose: Fetch list of brands for listing page or filters.
    */
   getAllBrands: async (params?: GetBrandsParams): Promise<ApiResponse<GetBrandsResponseData>> => {
-    return axiosInstance.get('/brands', { params });
+    return axiosInstance.get('/api/v1/brands', { params });
   },
 
   /**
@@ -17,7 +17,7 @@ export const brandService = {
    * Purpose: Fetch details of a single brand.
    */
   getBrandBySlug: async (slug: string): Promise<ApiResponse<GetBrandResponseData>> => {
-    return axiosInstance.get(`/brands/${slug}`);
+    return axiosInstance.get(`/api/v1/brands/${slug}`);
   },
 };
 

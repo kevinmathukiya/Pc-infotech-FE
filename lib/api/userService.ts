@@ -7,7 +7,7 @@ export const userService = {
    * POST /users/signup
    */
   signup: async (data: any): Promise<ApiResponse<UserAuthResponseData>> => {
-    return axiosInstance.post('/users/signup', data);
+    return axiosInstance.post('/api/v1/users/signup', data);
   },
 
   /**
@@ -15,7 +15,7 @@ export const userService = {
    * POST /users/login
    */
   login: async (credentials: any): Promise<ApiResponse<UserAuthResponseData>> => {
-    return axiosInstance.post('/users/login', credentials);
+    return axiosInstance.post('/api/v1/users/login', credentials);
   },
 
   /**
@@ -23,7 +23,7 @@ export const userService = {
    * GET /users/me
    */
   getMe: async (): Promise<ApiResponse<{ user: IUser }>> => {
-    return axiosInstance.get('/users/me');
+    return axiosInstance.get('/api/v1/users/me');
   },
 };
 
