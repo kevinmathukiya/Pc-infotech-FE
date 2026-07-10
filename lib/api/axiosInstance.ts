@@ -1,6 +1,6 @@
 import axios, { AxiosError } from 'axios';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL';
 
 export const axiosInstance = axios.create({
   baseURL: BASE_URL,
@@ -48,7 +48,7 @@ axiosInstance.interceptors.response.use(
       errors: error.response?.data?.errors || null,
       status: error.response?.status,
     };
-    
+
     // Log error details for easier client-side debugging
     console.error('API Error:', {
       url: error.config?.url,

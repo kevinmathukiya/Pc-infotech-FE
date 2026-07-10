@@ -8,8 +8,8 @@ export const healthService = {
    * Purpose: Check if server is running.
    */
   checkHealth: async (): Promise<HealthCheckResponse> => {
-    const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:5000';
-    return axiosInstance.get('/health', {
+    const serverUrl = process.env.NEXT_PUBLIC_SERVER_URL';
+    return axiosInstance.get('/api/v1/health', {
       baseURL: serverUrl,
     });
   },
