@@ -8,7 +8,7 @@ export const productService = {
    * Purpose: Fetch and filter products list with pagination.
    */
   getAllProducts: async (params?: GetProductsParams): Promise<ApiResponse<GetProductsResponseData>> => {
-    return axiosInstance.get('/api/v1/products', { params });
+    return axiosInstance.get('/products', { params });
   },
 
   /**
@@ -17,7 +17,7 @@ export const productService = {
    * Purpose: Fetch detailed information of a single product.
    */
   getProductBySlug: async (slug: string): Promise<ApiResponse<GetProductResponseData>> => {
-    return axiosInstance.get(`/api/v1/products/${slug}`);
+    return axiosInstance.get(`/products/${slug}`);
   },
 };
 

@@ -8,7 +8,7 @@ export const categoryService = {
    * Purpose: Fetch list of categories, optionally filtered by brand ID.
    */
   getAllCategories: async (params?: GetCategoriesParams): Promise<ApiResponse<GetCategoriesResponseData>> => {
-    return axiosInstance.get('/api/v1/categories', { params });
+    return axiosInstance.get('/categories', { params });
   },
 };
 

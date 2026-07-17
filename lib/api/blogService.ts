@@ -8,7 +8,7 @@ export const blogService = {
    * Purpose: Fetch published blogs list with search and pagination.
    */
   getAllBlogs: async (params?: GetBlogsParams): Promise<ApiResponse<GetBlogsResponseData>> => {
-    return axiosInstance.get('/api/v1/blogs', { params });
+    return axiosInstance.get('/blogs', { params });
   },
 
   /**
@@ -17,7 +17,7 @@ export const blogService = {
    * Purpose: Fetch single blog details.
    */
   getBlogBySlug: async (slug: string): Promise<ApiResponse<GetBlogResponseData>> => {
-    return axiosInstance.get(`/api/v1/blogs/${slug}`);
+    return axiosInstance.get(`/blogs/${slug}`);
   },
 };
 

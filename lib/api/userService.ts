@@ -23,7 +23,7 @@ export const userService = {
    * GET /users/me
    */
   getMe: async (): Promise<ApiResponse<{ user: IUser }>> => {
-    return axiosInstance.get('/api/v1/users/me');
+    return axiosInstance.get('/users/me');
   },
 };
 

@@ -8,7 +8,7 @@ export const serviceService = {
    * Purpose: Fetch list of services with pagination.
    */
   getAllServices: async (params?: GetServicesParams): Promise<ApiResponse<GetServicesResponseData>> => {
-    return axiosInstance.get('/api/v1/services', { params });
+    return axiosInstance.get('/services', { params });
   },
 
   /**
@@ -17,7 +17,7 @@ export const serviceService = {
    * Purpose: Fetch details of a single service.
    */
   getServiceBySlug: async (slug: string): Promise<ApiResponse<GetServiceResponseData>> => {
-    return axiosInstance.get(`/api/v1/services/${slug}`);
+    return axiosInstance.get(`/services/${slug}`);
   },
 };
 
