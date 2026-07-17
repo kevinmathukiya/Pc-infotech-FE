@@ -15,6 +15,7 @@ export const axiosInstance = axios.create({
 export interface ApiError {
   success: false;
   message: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   errors: any;
   status?: number;
 }
@@ -41,6 +42,7 @@ axiosInstance.interceptors.response.use(
     // Resolve directly to the api response body (contains success, message, data)
     return response.data;
   },
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   (error: AxiosError<any>) => {
     const formattedError: ApiError = {
       success: false,

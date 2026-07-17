@@ -2,25 +2,33 @@
 
 import React from "react";
 import { motion } from "framer-motion";
-import { CheckCircle2, Award, Calendar, ShieldAlert, Sparkles, Building, Landmark } from "lucide-react";
+import { CheckCircle2, Building } from "lucide-react";
 import Logo from "../../components/Logo";
 
 export default function AboutPage() {
   return (
     <div className="flex flex-col bg-slate-50 dark:bg-[#0b0f17] min-h-screen">
       {/* Page Header */}
-      <section className="relative py-16 bg-white dark:bg-[#080c12] border-b border-slate-200/50 dark:border-slate-800/50">
+      <section className="relative py-16 bg-white dark:bg-[#080c12] border-b border-slate-200/50 dark:border-slate-800/50 overflow-hidden">
+        {/* Ambient blob */}
+        <div className="absolute -top-20 -right-20 w-80 h-80 bg-brand-blue/5 rounded-full filter blur-3xl pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center sm:text-left">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-blue/10 text-brand-blue dark:bg-brand-red/10 dark:text-brand-red mb-3">
-            <Building className="w-3.5 h-3.5" />
-            <span>Know Our Company</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-            About PC Infotech
-          </h1>
-          <p className="mt-2 text-base text-slate-600 dark:text-slate-400 max-w-3xl">
-            Established in 2006, PC Infotech has been serving Surat's businesses and residents with component-level repairs and hardware maintenance.
-          </p>
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-blue/10 text-brand-blue dark:bg-brand-red/10 dark:text-brand-red mb-3">
+              <Building className="w-3.5 h-3.5" />
+              <span>Know Our Company</span>
+            </div>
+            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              About PC Infotech
+            </h1>
+            <p className="mt-2 text-base text-slate-600 dark:text-slate-400 max-w-3xl">
+              Established in 2006, PC Infotech has been serving Surat&apos;s businesses and residents with component-level repairs and hardware maintenance.
+            </p>
+          </motion.div>
         </div>
       </section>
 
@@ -42,21 +50,21 @@ export default function AboutPage() {
                 </div>
                 <Logo className="h-16 w-auto" textSize="text-3xl" />
                 <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                  PC Infotech (also registered under Logoline Enterprise) has served as Surat's leading IT diagnostics & engineering center for two decades. We specialize in components repair, chip-level logic board debugging, printer head alignments, fuser re-engineering, and commercial network infrastructure layouts.
+                  PC Infotech (also registered under Logoline Enterprise) has served as Surat&apos;s leading IT diagnostics & engineering center for two decades. We specialize in components repair, chip-level logic board debugging, printer head alignments, fuser re-engineering, and commercial network infrastructure layouts.
                 </p>
                 <div className="border-t border-slate-200/60 dark:border-slate-800/80 pt-6 grid grid-cols-3 gap-4 text-center">
-                  <div>
+                  <motion.div whileHover={{ scale: 1.08, y: -2 }} className="cursor-default">
                     <span className="text-2xl font-black text-brand-blue">20+</span>
                     <span className="text-xs text-slate-400 block font-semibold mt-1">Years Support</span>
-                  </div>
-                  <div>
+                  </motion.div>
+                  <motion.div whileHover={{ scale: 1.08, y: -2 }} className="cursor-default">
                     <span className="text-2xl font-black text-brand-red">100%</span>
                     <span className="text-xs text-slate-400 block font-semibold mt-1">Genuine Parts</span>
-                  </div>
-                  <div>
+                  </motion.div>
+                  <motion.div whileHover={{ scale: 1.08, y: -2 }} className="cursor-default">
                     <span className="text-2xl font-black text-brand-blue">2 Hour</span>
                     <span className="text-xs text-slate-400 block font-semibold mt-1">Express Fix</span>
-                  </div>
+                  </motion.div>
                 </div>
               </div>
             </motion.div>
@@ -70,7 +78,7 @@ export default function AboutPage() {
               className="space-y-6"
             >
               <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Surat's Professional Technology Doctors
+                Surat&apos;s Professional Technology Doctors
               </h2>
               <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
                 We handle everything from simple ink cartridge refilling to deep complex server network deployments. Our engineers are formally trained to debug high-tech systems and deliver prompt, satisfactory results.

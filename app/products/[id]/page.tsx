@@ -2,9 +2,78 @@
 
 import React, { use, useState, useEffect } from "react";
 import { productService, IProduct } from "../../../lib/api";
-import { Sparkles, ArrowLeft, CheckCircle2, ShoppingBag, ShieldCheck, HelpCircle } from "lucide-react";
+import { Sparkles, ArrowLeft, CheckCircle2, ShoppingBag, ShieldCheck, HelpCircle, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+
+// ── Inline image gallery sub-component ──────────────────────────────────
+function ProductImageGallery({ images, productName }: { images: string[]; productName: string }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const prev = () => setActiveIndex((i) => (i - 1 + images.length) % images.length);
+  const next = () => setActiveIndex((i) => (i + 1) % images.length);
+
+  return (
+    <div className="flex flex-col gap-4 w-full h-full">
+      {/* Main viewer */}
+      <div className="relative flex-1 flex items-center justify-center min-h-0">
+        <AnimatePresence mode="sync">
+          <motion.img
+            key={images[activeIndex]}
+            src={images[activeIndex]}
+            alt={`${productName} - image ${activeIndex + 1}`}
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.35, ease: "easeInOut" }}
+            className="absolute inset-0 w-full h-full object-contain"
+          />
+        </AnimatePresence>
+
+        {/* Prev / Next arrows — only show if more than 1 image */}
+        {images.length > 1 && (
+          <>
+            <button
+              onClick={prev}
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shadow flex items-center justify-center hover:bg-white dark:hover:bg-slate-700 transition-all cursor-pointer"
+              aria-label="Previous image"
+            >
+              <ChevronLeft className="w-4 h-4 text-slate-700 dark:text-slate-300" />
+            </button>
+            <button
+              onClick={next}
+              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/80 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 shadow flex items-center justify-center hover:bg-white dark:hover:bg-slate-700 transition-all cursor-pointer"
+              aria-label="Next image"
+            >
+              <ChevronRight className="w-4 h-4 text-slate-700 dark:text-slate-300" />
+            </button>
+          </>
+        )}
+      </div>
+
+      {/* Thumbnail strip — only render if multiple images */}
+      {images.length > 1 && (
+        <div className="flex gap-2 justify-center flex-wrap px-2">
+          {images.map((url, i) => (
+            <button
+              key={i}
+              onClick={() => setActiveIndex(i)}
+              className={`w-14 h-14 rounded-xl border-2 overflow-hidden shrink-0 transition-all cursor-pointer ${
+                i === activeIndex
+                  ? "border-brand-blue dark:border-brand-red scale-105 shadow-md"
+                  : "border-slate-200 dark:border-slate-700 opacity-60 hover:opacity-100 hover:border-slate-400"
+              }`}
+              aria-label={`View image ${i + 1}`}
+            >
+              <img src={url} alt={`thumb ${i + 1}`} className="w-full h-full object-contain bg-white dark:bg-slate-900" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -40,9 +109,12 @@ export default function ProductDetailPage({ params }: PageProps) {
             setError(response.message || "Product not found.");
           }
         }
-      } catch (err: any) {
+      } catch (err) {
         if (active) {
-          setError(err.message || "An error occurred while loading product details.");
+          const errMsg = err && typeof err === "object" && "message" in err
+            ? String((err as { message: string }).message)
+            : "An error occurred while loading product details.";
+          setError(errMsg);
         }
       } finally {
         if (active) {
@@ -115,7 +187,12 @@ Please let me know availability and store pickup/fitting timings. Thanks!`;
     );
   }
 
-  const brandName = product.brand?.name || "Brand";
+  const allImages: string[] =
+    product.images?.length > 0
+      ? product.images.map((img) => img.url)
+      : [(product.thumbnail as { url: string } | undefined)?.url || "/image/hp_image.webp"];
+
+  const brandName = product.brand || "Brand";
 
   return (
     <div className="flex flex-col bg-slate-50 dark:bg-[#0b0f17] min-h-screen">
@@ -138,15 +215,12 @@ Please let me know availability and store pickup/fitting timings. Thanks!`;
       {/* Main Details Panel */}
       <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1">
         <div className="grid lg:grid-cols-12 gap-12 items-start">
-          
-          {/* Left Column: Visual Showcase */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="glass-panel p-8 rounded-[36px] border border-slate-200/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/50 flex items-center justify-center aspect-square shadow-md">
-              <img
-                src={product.thumbnail?.url || product.images?.[0]?.url || "/image/hp_image.webp"}
-                alt={product.name}
-                className="max-h-64 object-contain"
-              />
+
+          {/* Left Column: Image Gallery */}
+          <div className="lg:col-span-5 space-y-4">
+            {/* Main Image Viewer */}
+            <div className="glass-panel rounded-[36px] border border-slate-200/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/50 shadow-md overflow-hidden relative aspect-square flex items-center justify-center p-8">
+              <ProductImageGallery images={allImages} productName={product.name} />
             </div>
 
             {/* Service & Support summary card */}
@@ -155,11 +229,12 @@ Please let me know availability and store pickup/fitting timings. Thanks!`;
               <div>
                 <h4 className="text-sm font-bold text-slate-800 dark:text-white">PC Infotech Warranty Guard</h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 leading-normal font-semibold">
-                  All printers and laptops purchased through PC Infotech are backed by **official brand warranties** ({product.warranty}) with local diagnostic support at our Surat laboratory.
+                  All printers and laptops purchased through PC Infotech are backed by official brand warranties ({product.warranty}) with local diagnostic support at our Surat laboratory.
                 </p>
               </div>
             </div>
           </div>
+
 
           {/* Right Column: Detailed Product Info */}
           <div className="lg:col-span-7 space-y-8">

@@ -20,7 +20,7 @@ interface SparePart {
   name: string;
   brand: "HP" | "Canon";
   category: "printer" | "laptop" | "consumable";
-  icon: React.ComponentType<any>;
+  icon: React.ComponentType<{ className?: string }>;
   compatibility: string;
   desc: string;
   partNo: string;

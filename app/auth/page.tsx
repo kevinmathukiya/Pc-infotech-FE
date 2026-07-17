@@ -1,9 +1,20 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Lock, Mail, User, Phone, CheckCircle, Sparkles, Loader2, ArrowRight } from "lucide-react";
+import { 
+  Lock, 
+  Mail, 
+  User, 
+  Phone, 
+  CheckCircle, 
+  Sparkles, 
+  Loader2, 
+  ArrowRight,
+  Eye,
+  EyeOff
+} from "lucide-react";
 import Logo from "../../components/Logo";
 import Link from "next/link";
 import { userService } from "../../lib/api";
@@ -17,12 +28,16 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
 
   // Loading/Success states
   const [isLoading, setIsLoading] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
+
+  // State to track focused inputs for icon highlights
+  const [focusedField, setFocusedField] = useState<string | null>(null);
 
   // Actual Signup submit
   const handleSignupSubmit = async (e: React.FormEvent) => {
@@ -61,9 +76,16 @@ export default function AuthPage() {
       } else {
         setErrorMsg(response.message || "Failed to register account.");
       }
-    } catch (err: any) {
+    } catch (err) {
       setIsLoading(false);
-      setErrorMsg(err.message || "An error occurred during registration.");
+      // Log the full error object for debugging
+      console.error('Login error full object:', err);
+      // Specific fields
+      console.error('Message:', (err as any).message);
+      console.error('Status:', (err as any).status);
+      console.error('Response data:', (err as any).response?.data);
+      const errMsg = (err as any).message || 'An error occurred during authentication.';
+      setErrorMsg(errMsg);
     }
   };
 
@@ -105,62 +127,104 @@ export default function AuthPage() {
       } else {
         setErrorMsg(response.message || "Invalid credentials.");
       }
-    } catch (err: any) {
+    } catch (err) {
       setIsLoading(false);
-      setErrorMsg(err.message || "An error occurred during authentication.");
+
+      // Log the full Axios error object for debugging
+      console.error('🔴 Login error object received from Axios:', err);
+
+      // Extract server message and status code
+      const serverMessage = (err as any)?.response?.data?.message;
+      const serverStatus = (err as any)?.response?.status;
+      const axiosMessage = (err as any)?.message;
+      const axiosStatus = (err as any)?.status;
+
+      const friendlyMsg = serverMessage ?? axiosMessage ?? 'An unexpected authentication error occurred.';
+      const statusCode = serverStatus ?? axiosStatus ?? '';
+
+      // Show message with status code if available
+      setErrorMsg(statusCode ? `${friendlyMsg} (code ${statusCode})` : friendlyMsg);
     }
   };
 
-  return (
-    <div className="flex items-center justify-center min-h-[90vh] bg-slate-50 dark:bg-[#0b0f17] px-4 py-16 relative overflow-hidden">
-      {/* Premium animated decorative mesh shapes */}
-      <motion.div
-        animate={{
-          scale: [1, 1.2, 1],
-          x: [0, 50, 0],
-          y: [0, -30, 0],
-        }}
-        transition={{
-          duration: 10,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute top-10 left-10 w-96 h-96 bg-brand-blue/10 rounded-full filter blur-3xl opacity-60 pointer-events-none"
-      />
-      <motion.div
-        animate={{
-          scale: [1, 1.15, 1],
-          x: [0, -40, 0],
-          y: [0, 40, 0],
-        }}
-        transition={{
-          duration: 12,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        className="absolute bottom-10 right-10 w-96 h-96 bg-brand-red/10 rounded-full filter blur-3xl opacity-60 pointer-events-none"
-      />
+  // Dynamic theme colors
+  const activeFocusClass = isLogin 
+    ? "focus-within:border-sky-500/60 focus-within:shadow-[0_0_20px_rgba(14,165,233,0.1)]"
+    : "focus-within:border-red-500/60 focus-within:shadow-[0_0_20px_rgba(239,68,68,0.1)]";
 
+  const activeIconClass = (fieldName: string) => {
+    if (focusedField !== fieldName) return "text-slate-500";
+    return isLogin ? "text-sky-400" : "text-red-400";
+  };
+
+  return (
+    <div className="flex items-center justify-center min-h-screen bg-[#050811] px-4 py-16 relative overflow-hidden select-none">
+      
+      {/* Blurred Hardware Workspace Background Image */}
+      <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
+        <div 
+          className="absolute inset-0 bg-cover bg-center filter blur-[4px] scale-105 opacity-[0.65]"
+          style={{ backgroundImage: "url('/image/auth_background.png')" }}
+        />
+        {/* Dark overlay grid overlay - further reduced opacity */}
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/20 via-slate-950/45 to-slate-950/75 pointer-events-none" />
+        {/* Grid Lines */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff01_1px,transparent_1px),linear-gradient(to_bottom,#ffffff01_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
+      </div>
+
+      {/* Dynamic Active Accent Glowing Orb behind the card */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] rounded-full pointer-events-none z-0">
+        <motion.div
+          animate={{
+            scale: [1, 1.12, 1],
+            opacity: [0.15, 0.25, 0.15]
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut"
+          }}
+          className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] rounded-full filter blur-[110px] pointer-events-none"
+          style={{
+            background: isLogin 
+              ? "radial-gradient(circle, rgba(14, 165, 233, 0.35) 0%, rgba(99, 102, 241, 0.05) 70%, transparent 100%)"
+              : "radial-gradient(circle, rgba(239, 68, 68, 0.35) 0%, rgba(99, 102, 241, 0.05) 70%, transparent 100%)"
+          }}
+        />
+      </div>
+
+      {/* Auth Box Container */}
       <div className="w-full max-w-md relative z-10">
-        {/* Logo Banner */}
+        
+        {/* Top Logo branding */}
         <div className="flex flex-col items-center mb-8">
-          <Logo className="h-10 w-auto" showText={true} textSize="text-2xl" />
-          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest mt-2">
-            Surat's HP & Canon Service Hub
+          <Logo className="h-9 w-auto" showText={true} textSize="text-2xl" />
+          <p className="text-[9px] text-slate-500 font-extrabold uppercase tracking-widest mt-2">
+            Surat&apos;s HP & Canon Service Hub
           </p>
         </div>
 
-        {/* Outer Card */}
-        <div className="glass-panel p-8 rounded-[36px] border border-slate-200/50 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/60 shadow-2xl relative">
+        {/* Clean Frosted Glass Panel */}
+        <div className="backdrop-blur-xl p-8 rounded-[32px] border border-white/10 bg-[#080d1a]/50 shadow-[0_25px_60px_rgba(0,0,0,0.7)] relative transition-all duration-500">
           
-          {/* Tabs switch */}
+          {/* Active Accent indicator top line */}
+          <div 
+            className="absolute top-0 left-12 right-12 h-[2px] blur-[1px] transition-all duration-500 rounded-full"
+            style={{ 
+              background: isLogin 
+                ? "linear-gradient(90deg, transparent 0%, rgba(14,165,233,0.4) 50%, transparent 100%)"
+                : "linear-gradient(90deg, transparent 0%, rgba(239,68,68,0.4) 50%, transparent 100%)"
+            }}
+          />
+
+          {/* Clean Segment Tab Switcher */}
           {!isLoading && !isSuccess && (
-            <div className="flex p-1 bg-slate-100 dark:bg-slate-950/60 rounded-2xl mb-8 relative border border-slate-200/30 dark:border-slate-800/40">
+            <div className="flex p-1 bg-slate-950/60 rounded-2xl mb-8 relative border border-white/5">
               <button
                 type="button"
                 onClick={() => { setIsLogin(true); setErrorMsg(""); }}
-                className={`flex-1 py-3 text-center text-xs font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer relative z-10 ${
-                  isLogin ? "text-white" : "text-slate-500 dark:text-slate-400"
+                className={`flex-1 py-2.5 text-center text-xs font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer relative z-10 ${
+                  isLogin ? "text-slate-950" : "text-slate-450 hover:text-slate-350"
                 }`}
               >
                 Sign In
@@ -168,14 +232,14 @@ export default function AuthPage() {
               <button
                 type="button"
                 onClick={() => { setIsLogin(false); setErrorMsg(""); }}
-                className={`flex-1 py-3 text-center text-xs font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer relative z-10 ${
-                  !isLogin ? "text-white" : "text-slate-500 dark:text-slate-400"
+                className={`flex-1 py-2.5 text-center text-xs font-black uppercase tracking-wider rounded-xl transition-all cursor-pointer relative z-10 ${
+                  !isLogin ? "text-slate-950" : "text-slate-450 hover:text-slate-350"
                 }`}
               >
                 Sign Up
               </button>
               <motion.div
-                className="absolute top-1 bottom-1 left-1 bg-brand-blue dark:bg-brand-red rounded-xl pointer-events-none"
+                className="absolute top-1 bottom-1 left-1 bg-white rounded-xl pointer-events-none shadow-sm"
                 style={{ width: "calc(50% - 4px)" }}
                 animate={{ x: isLogin ? 0 : "100%" }}
                 transition={{ type: "spring", stiffness: 220, damping: 22 }}
@@ -183,40 +247,42 @@ export default function AuthPage() {
             </div>
           )}
 
-          {/* Form container */}
+          {/* Form Content Toggle */}
           <AnimatePresence mode="wait">
             {isLoading ? (
+              /* Loading Spinner Card */
               <motion.div
                 key="loading"
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
                 className="py-14 text-center space-y-4"
               >
-                <Loader2 className="w-10 h-10 text-brand-blue dark:text-brand-red animate-spin mx-auto" />
-                <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">
-                  {isLogin ? "Authenticating support account..." : "Configuring server profile..."}
+                <Loader2 className={`w-8 h-8 animate-spin mx-auto ${isLogin ? "text-sky-400" : "text-red-400"}`} />
+                <h3 className="text-xs font-bold text-slate-400">
+                  {isLogin ? "Authenticating security account..." : "Configuring server profile..."}
                 </h3>
               </motion.div>
             ) : isSuccess ? (
+              /* Success Panel */
               <motion.div
                 key="success"
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
-                className="py-12 text-center space-y-4"
+                className="py-10 text-center space-y-4"
               >
                 <motion.div
                   initial={{ scale: 0 }}
                   animate={{ scale: [0, 1.2, 1] }}
-                  className="w-16 h-16 bg-green-500/10 text-green-500 rounded-full flex items-center justify-center mx-auto shadow-md border border-green-500/20"
+                  className="w-14 h-14 bg-emerald-500/10 text-emerald-400 rounded-full flex items-center justify-center mx-auto border border-emerald-500/20"
                 >
-                  <CheckCircle className="w-9 h-9" />
+                  <CheckCircle className="w-8 h-8" />
                 </motion.div>
-                <h3 className="text-xl font-black text-slate-800 dark:text-white">
+                <h3 className="text-base font-black text-white">
                   {successMsg}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed font-semibold">
+                <p className="text-xs text-slate-400 max-w-xs mx-auto leading-relaxed font-semibold">
                   {isLogin 
                     ? "Welcome to PC Infotech Hub! Opening main dashboard..." 
                     : "Account registered successfully! Redirecting to login tab..."
@@ -224,22 +290,23 @@ export default function AuthPage() {
                 </p>
               </motion.div>
             ) : (
+              /* Standard login/signup inputs forms */
               <motion.div
                 key={isLogin ? "loginForm" : "signupForm"}
-                initial={{ opacity: 0, y: 15 }}
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -15 }}
+                exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.25 }}
               >
                 <form onSubmit={isLogin ? handleLoginSubmit : handleSignupSubmit} className="space-y-5">
                   
-                  {/* Header text */}
+                  {/* Title Header text */}
                   <div>
-                    <h2 className="text-lg font-black text-slate-800 dark:text-white flex items-center gap-1.5">
-                      <Sparkles className="w-4.5 h-4.5 text-brand-red" />
+                    <h2 className="text-lg font-black text-white flex items-center gap-1.5">
+                      <Sparkles className={`w-4 h-4 ${isLogin ? "text-sky-400" : "text-red-400"}`} />
                       <span>{isLogin ? "Welcome Back" : "Register Account"}</span>
                     </h2>
-                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 font-semibold">
+                    <p className="text-xs text-slate-450 mt-1 font-semibold">
                       {isLogin ? "Sign in to schedule diagnostics and view tickets." : "Register to access original parts order and support."}
                     </p>
                   </div>
@@ -249,60 +316,80 @@ export default function AuthPage() {
                     <motion.div
                       initial={{ opacity: 0, y: -5 }}
                       animate={{ opacity: 1, y: 0 }}
-                      className="p-3.5 bg-red-500/10 border border-red-500/20 rounded-2xl text-xs text-red-500 font-bold"
+                      className="p-3.5 bg-red-500/10 border border-red-500/25 rounded-2xl text-xs text-red-450 font-bold"
                     >
                       {errorMsg}
                     </motion.div>
                   )}
 
-                  {/* Inputs */}
+                  {/* Input Fields container */}
                   <div className="space-y-4">
                     {!isLogin && (
                       <>
-                        <div className="relative group">
-                          <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-brand-blue dark:group-focus-within:text-brand-red transition-colors" />
+                        {/* Name Input */}
+                        <div className={`relative rounded-2xl border border-white/5 bg-slate-950/80 flex items-center transition-all duration-300 ${activeFocusClass}`}>
+                          <User className={`w-4 h-4 ml-4 absolute pointer-events-none transition-colors duration-200 ${activeIconClass("name")}`} />
                           <input
                             type="text"
                             placeholder="Full Name"
                             value={name}
+                            onFocus={() => setFocusedField("name")}
+                            onBlur={() => setFocusedField(null)}
                             onChange={(e) => setName(e.target.value)}
-                            className="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-semibold focus:outline-none focus:border-brand-blue dark:focus:border-brand-red focus:ring-1 focus:ring-brand-blue dark:focus:ring-brand-red text-slate-700 dark:text-slate-200 transition-all shadow-sm"
+                            className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-transparent text-xs font-semibold focus:outline-none text-white transition-all placeholder-slate-600"
                           />
                         </div>
 
-                        <div className="relative group">
-                          <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-brand-blue dark:group-focus-within:text-brand-red transition-colors" />
+                        {/* Phone Input */}
+                        <div className={`relative rounded-2xl border border-white/5 bg-slate-950/80 flex items-center transition-all duration-300 ${activeFocusClass}`}>
+                          <Phone className={`w-4 h-4 ml-4 absolute pointer-events-none transition-colors duration-200 ${activeIconClass("phone")}`} />
                           <input
                             type="tel"
                             placeholder="Mobile Number"
                             value={phone}
+                            onFocus={() => setFocusedField("phone")}
+                            onBlur={() => setFocusedField(null)}
                             onChange={(e) => setPhone(e.target.value)}
-                            className="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-semibold focus:outline-none focus:border-brand-blue dark:focus:border-brand-red focus:ring-1 focus:ring-brand-blue dark:focus:ring-brand-red text-slate-700 dark:text-slate-200 transition-all shadow-sm"
+                            className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-transparent text-xs font-semibold focus:outline-none text-white transition-all placeholder-slate-600"
                           />
                         </div>
                       </>
                     )}
 
-                    <div className="relative group">
-                      <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-brand-blue dark:group-focus-within:text-brand-red transition-colors" />
+                    {/* Email Input */}
+                    <div className={`relative rounded-2xl border border-white/5 bg-slate-950/80 flex items-center transition-all duration-300 ${activeFocusClass}`}>
+                      <Mail className={`w-4 h-4 ml-4 absolute pointer-events-none transition-colors duration-200 ${activeIconClass("email")}`} />
                       <input
                         type="email"
                         placeholder="Email Address"
                         value={email}
+                        onFocus={() => setFocusedField("email")}
+                        onBlur={() => setFocusedField(null)}
                         onChange={(e) => setEmail(e.target.value)}
-                        className="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-semibold focus:outline-none focus:border-brand-blue dark:focus:border-brand-red focus:ring-1 focus:ring-brand-blue dark:focus:ring-brand-red text-slate-700 dark:text-slate-200 transition-all shadow-sm"
+                        className="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-transparent text-xs font-semibold focus:outline-none text-white transition-all placeholder-slate-600"
                       />
                     </div>
 
-                    <div className="relative group">
-                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-brand-blue dark:group-focus-within:text-brand-red transition-colors" />
+                    {/* Password Input */}
+                    <div className={`relative rounded-2xl border border-white/5 bg-slate-950/80 flex items-center transition-all duration-300 ${activeFocusClass}`}>
+                      <Lock className={`w-4 h-4 ml-4 absolute pointer-events-none transition-colors duration-200 ${activeIconClass("password")}`} />
                       <input
-                        type="password"
+                        type={showPassword ? "text" : "password"}
                         placeholder="Password"
                         value={password}
+                        onFocus={() => setFocusedField("password")}
+                        onBlur={() => setFocusedField(null)}
                         onChange={(e) => setPassword(e.target.value)}
-                        className="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-xs font-semibold focus:outline-none focus:border-brand-blue dark:focus:border-brand-red focus:ring-1 focus:ring-brand-blue dark:focus:ring-brand-red text-slate-700 dark:text-slate-200 transition-all shadow-sm"
+                        className="w-full pl-11 pr-12 py-3.5 rounded-2xl bg-transparent text-xs font-semibold focus:outline-none text-white transition-all placeholder-slate-600"
                       />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-4 text-slate-500 hover:text-slate-350 transition-colors"
+                        title={showPassword ? "Hide password" : "Show password"}
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
                     </div>
                   </div>
 
@@ -310,7 +397,7 @@ export default function AuthPage() {
                     <div className="text-right">
                       <Link
                         href="/forgot-password"
-                        className="text-[10px] font-black text-brand-blue dark:text-brand-red hover:underline cursor-pointer uppercase tracking-wider"
+                        className="text-[9px] font-black text-slate-500 hover:text-sky-400 cursor-pointer uppercase tracking-wider"
                       >
                         Forgot Password?
                       </Link>
@@ -318,13 +405,15 @@ export default function AuthPage() {
                   )}
 
                   {/* Submit Button */}
-                  <button
+                  <motion.button
+                    whileHover={{ scale: 1.015 }}
+                    whileTap={{ scale: 0.985 }}
                     type="submit"
-                    className="w-full py-4 bg-brand-blue hover:bg-brand-blue-dark dark:bg-brand-red dark:hover:bg-brand-red-dark text-white font-bold rounded-2xl text-xs uppercase tracking-wider transition-colors shadow-md mt-4 flex items-center justify-center gap-1.5 hover:shadow-lg active:scale-98 cursor-pointer"
+                    className="w-full py-4 text-slate-950 font-black rounded-2xl text-xs uppercase tracking-widest transition-colors shadow-md mt-4 flex items-center justify-center gap-1.5 hover:shadow-lg cursor-pointer bg-white hover:bg-slate-200"
                   >
                     <span>{isLogin ? "Sign In" : "Register Account"}</span>
                     <ArrowRight className="w-4 h-4" />
-                  </button>
+                  </motion.button>
                 </form>
               </motion.div>
             )}

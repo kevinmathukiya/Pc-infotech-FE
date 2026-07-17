@@ -31,21 +31,9 @@ export interface ICms {
   updatedAt?: string;
 }
 
-export interface IBrand {
-  _id: string;
-  name: string;
-  slug: string;
-  logo: IAsset;
-  banner: IAsset;
-  description: string;
-  status: 'active' | 'inactive';
-  createdAt?: string;
-  updatedAt?: string;
-}
-
 export interface ICategory {
   _id: string;
-  brand: string | IBrand;
+  brand: 'HP' | 'Canon';
   name: string;
   slug: string;
   description?: string;
@@ -63,7 +51,7 @@ export interface IProduct {
   _id: string;
   name: string;
   slug: string;
-  brand: IBrand;
+  brand: 'HP' | 'Canon';
   category: ICategory;
   modelNumber: string;
   sku: string;
@@ -76,7 +64,7 @@ export interface IProduct {
   discountPrice?: number;
   stockQuantity: number;
   images: IAsset[];
-  thumbnail: IAsset;
+  thumbnail?: IAsset;
   brochure?: IAsset;
   status: 'active' | 'inactive';
   isFeatured: boolean;
@@ -97,7 +85,7 @@ export interface IService {
   _id: string;
   name: string;
   slug: string;
-  brand?: string | IBrand;
+  brand?: 'HP' | 'Canon';
   serviceCategory: string;
   shortDescription: string;
   fullDescription: string;
@@ -178,20 +166,6 @@ export interface ApiResponse<T> {
 }
 
 // Request parameters interfaces
-export interface GetBrandsParams {
-  page?: number;
-  limit?: number;
-  search?: string;
-}
-
-export interface GetBrandsResponseData {
-  brands: IBrand[];
-  total: number;
-}
-
-export interface GetBrandResponseData {
-  brand: IBrand;
-}
 
 export interface GetCategoriesParams {
   brand?: string;
@@ -211,7 +185,7 @@ export interface GetProductsParams {
   isNewArrival?: boolean | string;
   isBestSeller?: boolean | string;
   search?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface GetProductsResponseData {
@@ -278,7 +252,7 @@ export interface ISparePart {
   name: string;
   slug: string;
   sku: string;
-  brand: IBrand;
+  brand: 'HP' | 'Canon';
   category: ICategory;
   product: IProduct;
   description?: string;
@@ -292,7 +266,7 @@ export interface ISparePart {
   stock: number;
   stockQuantity: number;
   warranty: string;
-  thumbnail: IAsset;
+  thumbnail?: IAsset;
   images: IAsset[];
   featured: boolean;
   status: 'active' | 'inactive';
@@ -307,7 +281,7 @@ export interface GetSparePartsParams {
   category?: string;
   product?: string;
   search?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface GetSparePartsResponseData {
@@ -328,4 +302,32 @@ export interface IUser {
 export interface UserAuthResponseData {
   user: IUser;
   accessToken: string;
+}
+
+export interface IFeedback {
+  _id: string;
+  user?: {
+    _id: string;
+    name: string;
+    email: string;
+  };
+  customerName: string;
+  email?: string;
+  rating: number;
+  comment: string;
+  status: 'pending' | 'approved' | 'rejected';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SubmitFeedbackPayload {
+  customerName: string;
+  email?: string;
+  rating: number;
+  comment: string;
+}
+
+export interface GetFeedbacksResponseData {
+  feedbacks: IFeedback[];
+  total: number;
 }

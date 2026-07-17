@@ -1,36 +1,37 @@
 "use client";
-
+ 
 import React, { useState, useEffect } from "react";
-import { productService, brandService, IProduct, IBrand } from "../../../../lib/api";
+import { productService, IProduct } from "../../../../lib/api";
 import { motion } from "framer-motion";
 import { Sparkles, ArrowRight, Droplet, Printer, RefreshCw } from "lucide-react";
 import Link from "next/link";
-
+ 
 export default function CanonCategoryPage() {
   const [products, setProducts] = useState<IProduct[]>([]);
-  const [brand, setBrand] = useState<IBrand | null>(null);
+  const brand = {
+    name: "Canon",
+    logo: { url: "" },
+    description: "Dedicated laboratory support for Canon PIXMA/MAXIFY photo ink tank systems, heavy-duty imageRUNNER office copiers, and original GI-790 ink supplies."
+  };
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-
+ 
   useEffect(() => {
     let active = true;
     const loadCanonHardware = async () => {
       setLoading(true);
       try {
-        const brandResponse = await brandService.getBrandBySlug("canon");
-        if (active && brandResponse.success && brandResponse.data.brand) {
-          const canonBrand = brandResponse.data.brand;
-          setBrand(canonBrand);
-
-          const productResponse = await productService.getAllProducts({ brand: canonBrand._id });
-          if (active && productResponse.success) {
-            setProducts(productResponse.data.products || []);
-            setError(null);
-          }
+        const productResponse = await productService.getAllProducts({ brand: "Canon" });
+        if (active && productResponse.success) {
+          setProducts(productResponse.data.products || []);
+          setError(null);
         }
-      } catch (err: any) {
+      } catch (err) {
         if (active) {
-          setError(err.message || "Failed to load Canon hardware.");
+          const errMsg = err && typeof err === "object" && "message" in err
+            ? String((err as { message: string }).message)
+            : "Failed to load Canon hardware.";
+          setError(errMsg);
         }
       } finally {
         if (active) {
@@ -38,9 +39,9 @@ export default function CanonCategoryPage() {
         }
       }
     };
-
+ 
     loadCanonHardware();
-
+ 
     return () => {
       active = false;
     };

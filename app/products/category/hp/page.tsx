@@ -1,36 +1,37 @@
 "use client";
-
+ 
 import React, { useState, useEffect } from "react";
-import { productService, brandService, IProduct, IBrand } from "../../../../lib/api";
+import { productService, IProduct } from "../../../../lib/api";
 import { motion } from "framer-motion";
 import { Sparkles, ArrowRight, Laptop, Printer, Wrench } from "lucide-react";
 import Link from "next/link";
-
+ 
 export default function HPCategoryPage() {
   const [products, setProducts] = useState<IProduct[]>([]);
-  const [brand, setBrand] = useState<IBrand | null>(null);
+  const brand = {
+    name: "HP",
+    logo: { url: "" },
+    description: "Surat's dedicated center for HP LaserJet print engines, ProBook and EliteBook computing systems, and genuine Hewlett-Packard replacement parts."
+  };
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-
+ 
   useEffect(() => {
     let active = true;
     const loadHPHardware = async () => {
       setLoading(true);
       try {
-        const brandResponse = await brandService.getBrandBySlug("hp");
-        if (active && brandResponse.success && brandResponse.data.brand) {
-          const hpBrand = brandResponse.data.brand;
-          setBrand(hpBrand);
-          
-          const productResponse = await productService.getAllProducts({ brand: hpBrand._id });
-          if (active && productResponse.success) {
-            setProducts(productResponse.data.products || []);
-            setError(null);
-          }
+        const productResponse = await productService.getAllProducts({ brand: "HP" });
+        if (active && productResponse.success) {
+          setProducts(productResponse.data.products || []);
+          setError(null);
         }
-      } catch (err: any) {
+      } catch (err) {
         if (active) {
-          setError(err.message || "Failed to load HP hardware.");
+          const errMsg = err && typeof err === "object" && "message" in err
+            ? String((err as { message: string }).message)
+            : "Failed to load HP hardware.";
+          setError(errMsg);
         }
       } finally {
         if (active) {
@@ -38,9 +39,9 @@ export default function HPCategoryPage() {
         }
       }
     };
-
+ 
     loadHPHardware();
-
+ 
     return () => {
       active = false;
     };
@@ -93,7 +94,7 @@ export default function HPCategoryPage() {
             HP Dedicated Tech Services
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
-            Professional logic board diagnostics, printhead calibration, and memory upgrades performed inside Surat's cleanest repair labs.
+            Professional logic board diagnostics, printhead calibration, and memory upgrades performed inside Surat&apos;s cleanest repair labs.
           </p>
         </div>
 

@@ -41,9 +41,12 @@ export default function ServiceDetailPage({ params }: PageProps) {
             setError(response.message || "Technical service not found.");
           }
         }
-      } catch (err: any) {
+      } catch (err) {
         if (active) {
-          setError(err.message || "An error occurred while loading service details.");
+          const errMsg = err && typeof err === "object" && "message" in err
+            ? String((err as { message: string }).message)
+            : "An error occurred while loading service details.";
+          setError(errMsg);
         }
       } finally {
         if (active) {
@@ -169,12 +172,6 @@ Please let me know available slots and pricing details. Thanks!`;
               </div>
 
               <div className="pt-4 border-t border-slate-200/40 dark:border-slate-800/40 flex flex-col gap-3">
-                <Link
-                  href={`/services/request?service=${service.slug}`}
-                  className="w-full py-3.5 rounded-xl bg-brand-blue dark:bg-brand-red hover:bg-brand-blue-dark dark:hover:bg-brand-red-dark text-white font-bold text-xs uppercase tracking-wider text-center block shadow-md cursor-pointer"
-                >
-                  Schedule Service Request
-                </Link>
                 <a
                   href={getWhatsAppLink()}
                   onClick={handleWhatsAppClick}

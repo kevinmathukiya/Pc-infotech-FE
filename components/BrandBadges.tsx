@@ -19,23 +19,6 @@ export default function BrandBadges() {
 
   const brands = [
     {
-      name: "HP Service Hub",
-      logoColor: "#0096D6",
-      accentBg: "rgba(0, 150, 214, 0.05)",
-      glowClass: "hover:shadow-[0_10px_30px_-5px_rgba(0,150,214,0.3)]",
-      borderColor: "border-sky-500/20",
-      textColor: "text-sky-600 dark:text-sky-400",
-      desc: "Specialized diagnostics & repair for all HP Personal and Business computing systems and printing setups.",
-      specialities: [
-        "HP LaserJet, InkTank & SmartTank Printers",
-        "HP ProBook, EliteBook & Pavilion Laptops",
-        "Motherboard & Logic Board Level Repairs",
-        "Fuser & Roller Assembly Replacements",
-        "Genuine HP Spares & Consumables",
-      ],
-      imagePath: "/image/hp_image.webp",
-    },
-    {
       name: "Canon Expert Care",
       logoColor: "#E30613",
       accentBg: "rgba(227, 6, 19, 0.05)",
@@ -50,16 +33,29 @@ export default function BrandBadges() {
         "Error Code Diagnostics & Resets",
         "High-density photo-ink optimization",
       ],
-      imagePath: "/image/canon_image.webp",
+      imagePath: "/image/canon.jpeg",
+    },
+    {
+      name: "HP Service Hub",
+      logoColor: "#0096D6",
+      accentBg: "rgba(0, 150, 214, 0.05)",
+      glowClass: "hover:shadow-[0_10px_30px_-5px_rgba(0,150,214,0.3)]",
+      borderColor: "border-sky-500/20",
+      textColor: "text-sky-600 dark:text-sky-400",
+      desc: "Specialized diagnostics & repair for all HP Personal and Business computing systems and printing setups.",
+      specialities: [
+        "HP LaserJet, InkTank & SmartTank Printers",
+        "HP ProBook, EliteBook & Pavilion Laptops",
+        "Motherboard & Logic Board Level Repairs",
+        "Fuser & Roller Assembly Replacements",
+        "Genuine HP Spares & Consumables",
+      ],
+      imagePath: "/image/hp_laptop.jpg",
     },
   ];
 
   return (
-    <section id="brands" className="py-16 relative overflow-hidden bg-slate-100/50 dark:bg-[#080c12]/50">
-      {/* Decorative blurred background shapes */}
-      <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-64 h-64 bg-brand-blue/5 rounded-full filter blur-3xl pointer-events-none" />
-      <div className="absolute top-1/3 right-1/4 -translate-y-1/2 w-64 h-64 bg-brand-red/5 rounded-full filter blur-3xl pointer-events-none" />
-
+    <section id="brands" className="py-16 relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="text-center max-w-3xl mx-auto mb-14">
           <motion.div
@@ -92,73 +88,91 @@ export default function BrandBadges() {
           </motion.p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
-          {brands.map((brand, idx) => (
-            <motion.div
-              key={brand.name}
-              initial={{ opacity: 0, x: idx === 0 ? -30 : 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ type: "spring", stiffness: 100, delay: idx * 0.1 }}
-              className={`glass-panel p-8 rounded-3xl border ${brand.borderColor} flex flex-col justify-between transition-all duration-300 transform hover:-translate-y-1 ${brand.glowClass}`}
-              style={{ backgroundColor: brand.accentBg }}
-            >
-              <div>
-                <div className="flex justify-between items-start mb-6">
-                  <div>
-                    <h3 className="text-2xl font-bold mb-2 text-slate-800 dark:text-white flex items-center gap-2">
-                      {brand.name}
-                      <Sparkles className={`w-5 h-5 ${brand.textColor}`} />
-                    </h3>
-                    <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
-                      {brand.desc}
-                    </p>
-                  </div>
-                  <div className="shrink-0 flex items-center justify-center p-2 rounded-2xl bg-white dark:bg-slate-900 shadow-sm border border-slate-100 dark:border-slate-800 overflow-hidden w-20 h-20">
+        <div className="flex flex-col gap-12 max-w-6xl mx-auto">
+          {brands.map((brand, idx) => {
+            const isCanon = brand.name.includes("Canon");
+            return (
+              <div
+                key={brand.name}
+                className="py-6 md:py-8 flex flex-col justify-between"
+                style={{ border: "none" }}
+              >
+                <div className="grid md:grid-cols-12 gap-8 md:gap-20 items-center h-full">
+                  {/* Image container */}
+                  <motion.div
+                    initial={{ opacity: 0, x: isCanon ? -50 : 50 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: false, margin: "-100px" }}
+                    transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
+                    className={`col-span-12 md:col-span-4 flex items-center justify-center rounded-2xl overflow-hidden bg-white relative h-64 sm:h-80 md:h-[350px] ${
+                      isCanon ? "order-1" : "order-1 md:order-2"
+                    }`}
+                  >
                     <img
                       src={brand.imagePath}
                       alt={brand.name}
-                      className="w-full h-full object-contain"
+                      className="absolute inset-0 w-full h-full object-contain mix-blend-multiply p-6"
                     />
-                  </div>
-                </div>
+                  </motion.div>
 
-                <div className="border-t border-slate-200/40 dark:border-slate-800/40 pt-5">
-                  <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
-                    <Wrench className="w-4 h-4 text-slate-400" />
-                    Specialized Work Scope:
-                  </h4>
-                  <ul className="space-y-2.5">
-                    {brand.specialities.map((spec, sIdx) => (
-                      <li key={sIdx} className="flex items-start gap-2.5 text-sm text-slate-600 dark:text-slate-400">
-                        <CheckCircle className={`w-4 h-4 mt-0.5 shrink-0 ${brand.textColor}`} />
-                        <span>{spec}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  {/* Content container */}
+                  <motion.div
+                    initial={{ opacity: 0, x: isCanon ? 50 : -50 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: false, margin: "-100px" }}
+                    transition={{ duration: 2.2, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
+                    className={`col-span-12 md:col-span-8 flex flex-col justify-between h-full ${
+                      isCanon ? "order-2" : "order-2 md:order-1"
+                    }`}
+                  >
+                    <div>
+                      <h3 className="text-2xl md:text-3xl font-extrabold mb-3 text-slate-800 dark:text-white flex items-center gap-2">
+                        {brand.name}
+                        <Sparkles className={`w-5 h-5 md:w-6 md:h-6 ${brand.textColor}`} />
+                      </h3>
+                      <p className="text-sm md:text-base text-slate-655 dark:text-slate-400 leading-relaxed mb-6">
+                        {brand.desc}
+                      </p>
+
+                      <div className="border-t border-slate-200/40 dark:border-slate-800/40 pt-5">
+                        <h4 className="text-sm md:text-base font-semibold text-slate-700 dark:text-slate-300 mb-3 flex items-center gap-2">
+                          <Wrench className="w-4 h-4 text-slate-400" />
+                          Specialized Work Scope:
+                        </h4>
+                        <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5">
+                          {brand.specialities.map((spec, sIdx) => (
+                            <li key={sIdx} className="flex items-start gap-2.5 text-sm md:text-base text-slate-600 dark:text-slate-400">
+                              <CheckCircle className={`w-4 h-4 mt-0.5 shrink-0 ${brand.textColor}`} />
+                              <span>{spec}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="mt-8 pt-6 border-t border-slate-200/40 dark:border-slate-800/40 flex gap-4">
+                      <a
+                        href={`#diagnostic`}
+                        className="flex-1 py-3 text-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-semibold hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-sm md:text-base"
+                      >
+                        Diagnostic Calculator
+                      </a>
+                      <a
+                        href={`https://wa.me/9925435034?text=Hi,%20I%20want%20to%20book%20a%20service%20for%20my%20${brand.name.includes("HP") ? "HP" : "Canon"}%20device.`}
+                        onClick={handleWhatsAppClick}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex-1 py-3 text-center rounded-xl text-white font-semibold transition-all text-sm md:text-base shadow-md"
+                        style={{ backgroundColor: brand.logoColor }}
+                      >
+                        Book Service Now
+                      </a>
+                    </div>
+                  </motion.div>
                 </div>
               </div>
-
-              <div className="mt-8 pt-4 flex gap-4">
-                <a
-                  href={`#diagnostic`}
-                  className="flex-1 py-3 text-center rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-semibold hover:border-slate-300 dark:hover:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors text-sm"
-                >
-                  Diagnostic Calculator
-                </a>
-                <a
-                  href={`https://wa.me/9925435034?text=Hi,%20I%20want%20to%20book%20a%20service%20for%20my%20${brand.name.includes("HP") ? "HP" : "Canon"}%20device.`}
-                  onClick={handleWhatsAppClick}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 py-3 text-center rounded-xl text-white font-semibold transition-all text-sm shadow-md"
-                  style={{ backgroundColor: brand.logoColor }}
-                >
-                  Book Service Now
-                </a>
-              </div>
-            </motion.div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>

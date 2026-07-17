@@ -5,6 +5,8 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import FloatingActions from "../components/FloatingActions";
 
+import ClientLayoutHelper from "../components/ClientLayoutHelper";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -36,9 +38,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <Navbar />
-        <div className="flex-grow pt-20">
-          {children}
-        </div>
+        <ClientLayoutHelper>{children}</ClientLayoutHelper>
         <Footer />
         <FloatingActions />
       </body>

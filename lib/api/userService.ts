@@ -6,7 +6,7 @@ export const userService = {
    * User Signup
    * POST /users/signup
    */
-  signup: async (data: any): Promise<ApiResponse<UserAuthResponseData>> => {
+  signup: async (data: Record<string, unknown>): Promise<ApiResponse<UserAuthResponseData>> => {
     return axiosInstance.post('/users/signup', data);
   },
 
@@ -14,7 +14,7 @@ export const userService = {
    * User Login
    * POST /users/login
    */
-  login: async (credentials: any): Promise<ApiResponse<UserAuthResponseData>> => {
+  login: async (credentials: Record<string, unknown>): Promise<ApiResponse<UserAuthResponseData>> => {
     return axiosInstance.post('/users/login', credentials);
   },
 

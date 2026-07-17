@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
-import { Menu, X, Phone, Sun, Moon, User, LogOut } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
+import { Menu, X, Phone, Sun, Moon, User, LogOut, Zap } from "lucide-react";
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import Logo from "./Logo";
 
 interface NavItem {
@@ -18,8 +18,9 @@ const navItems: NavItem[] = [
   { label: "Spare Parts", href: "/spare-parts" },
   { label: "Services", href: "/services" },
   { label: "FAQs", href: "/faqs" },
-  { label: "Locations", href: "/locations" },
   { label: "Blog", href: "/blog" },
+  { label: "Careers", href: "/careers" },
+  { label: "Locations", href: "/locations" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -28,239 +29,313 @@ export default function Navbar() {
   const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [hidden, setHidden] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">("light");
   const [userName, setUserName] = useState<string | null>(null);
+  const lastScrollY = useRef(0);
+
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const diff = latest - lastScrollY.current;
+    setScrolled(latest > 20);
+    if (latest > 80) {
+      setHidden(diff > 0 && latest > 200);
+    }
+    lastScrollY.current = latest;
+  });
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
-    };
-    window.addEventListener("scroll", handleScroll);
+    setHidden(false);
+    setScrolled(false);
+    lastScrollY.current = 0;
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
-    // Initial theme detection
+  useEffect(() => {
     const savedTheme = localStorage.getItem("theme");
     const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    
-    if (savedTheme === "dark" || (!savedTheme && systemPrefersDark)) {
+    const isDark = savedTheme === "dark" || (!savedTheme && systemPrefersDark);
+
+    if (isDark) {
       document.documentElement.classList.add("dark");
       document.documentElement.classList.remove("light");
-      setTheme("dark");
     } else {
       document.documentElement.classList.add("light");
       document.documentElement.classList.remove("dark");
-      setTheme("light");
     }
+    const t = setTimeout(() => setTheme(isDark ? "dark" : "light"), 0);
+    const u = setTimeout(() => setUserName(localStorage.getItem("userName")), 0);
 
-    // Read initial userName from localStorage
-    setUserName(localStorage.getItem("userName"));
-
-    // Event listener for dynamic auth state sync (triggered on the same window)
-    const handleStorageChange = () => {
-      setUserName(localStorage.getItem("userName"));
-    };
+    const handleStorageChange = () => setUserName(localStorage.getItem("userName"));
     window.addEventListener("storage", handleStorageChange);
 
     return () => {
-      window.removeEventListener("scroll", handleScroll);
+      clearTimeout(t);
+      clearTimeout(u);
       window.removeEventListener("storage", handleStorageChange);
     };
   }, []);
 
   const toggleTheme = () => {
-    if (theme === "dark") {
-      document.documentElement.classList.remove("dark");
-      document.documentElement.classList.add("light");
-      setTheme("light");
-      localStorage.setItem("theme", "light");
-    } else {
-      document.documentElement.classList.remove("light");
-      document.documentElement.classList.add("dark");
-      setTheme("dark");
-      localStorage.setItem("theme", "dark");
-    }
+    const next = theme === "dark" ? "light" : "dark";
+    document.documentElement.classList.toggle("dark", next === "dark");
+    document.documentElement.classList.toggle("light", next === "light");
+    localStorage.setItem("theme", next);
+    setTheme(next);
   };
-
   const handleSignOut = () => {
     localStorage.removeItem("userName");
-    localStorage.removeItem("userToken");
+    localStorage.removeItem("token");
     setUserName(null);
     router.push("/");
   };
 
+  if (pathname === "/auth" || pathname === "/forgot-password") return null;
+
   return (
     <>
-      <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white dark:bg-[#0b0f17] border-b border-slate-200/80 dark:border-slate-800/80 ${
-          scrolled
-            ? "py-3 shadow-md"
-            : "py-4.5"
-        }`}
+      <motion.header
+        animate={{ y: hidden ? -100 : 0 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
+            ? "py-3 bg-white/90 dark:bg-[#06090f]/90 backdrop-blur-2xl shadow-lg shadow-black/5 border-b border-slate-200/50 dark:border-slate-800/50"
+            : "py-4 bg-transparent"
+          }`}
       >
+        {/* top accent line */}
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-brand-blue via-[#3b7ea1] to-brand-red" />
+
         <div className="w-full px-4 sm:px-8 lg:px-12">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <Link href="/" className="flex items-center">
+            <Link href="/" className="flex items-center relative group">
               <Logo className="h-10 w-auto" textSize="text-xl sm:text-2xl" />
+              {/* hover glow behind logo */}
+              <div className="absolute inset-0 bg-brand-blue/5 rounded-xl scale-0 group-hover:scale-100 transition-transform duration-300 -z-10" />
             </Link>
 
-            {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-6">
+            {/* Desktop nav */}
+            <nav className="hidden md:flex items-center gap-2 lg:gap-4 relative">
               {navItems.map((item) => {
-                const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
+                const isActive =
+                  pathname === item.href ||
+                  (item.href !== "/" && pathname.startsWith(item.href));
                 return (
                   <Link
                     key={item.label}
                     href={item.href}
-                    className={`text-xs uppercase tracking-wider font-bold transition-colors duration-200 ${
-                      isActive
-                        ? "text-brand-red font-extrabold"
-                        : "text-slate-600 dark:text-slate-300 hover:text-brand-red dark:hover:text-brand-red"
-                    }`}
+                    className={`relative px-3.5 py-2 rounded-xl text-[11px] uppercase tracking-widest font-bold transition-colors duration-200 ${isActive
+                        ? "text-white"
+                        : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+                      }`}
                   >
-                    {item.label}
+                    <span className="relative z-10">{item.label}</span>
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeNavPill"
+                        className="absolute inset-0 bg-gradient-to-r from-brand-blue to-brand-red rounded-xl z-0"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                      />
+                    )}
                   </Link>
                 );
               })}
             </nav>
 
-            {/* CTA & Theme toggler */}
-            <div className="hidden md:flex items-center gap-4">
-              {/* Theme Toggle Button */}
-              <button
+            {/* Right side CTAs */}
+            <div className="hidden md:flex items-center gap-3 lg:gap-5">
+              {/* Theme toggle */}
+              <motion.button
+                whileHover={{ scale: 1.1, rotate: 15 }}
+                whileTap={{ scale: 0.9 }}
                 onClick={toggleTheme}
-                className="p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-500 hover:text-brand-red dark:text-slate-400 dark:hover:text-brand-red hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
-                aria-label="Toggle Color Theme"
+                className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-brand-red/30 hover:text-brand-red transition-all cursor-pointer bg-white/60 dark:bg-slate-900/60 backdrop-blur"
+                aria-label="Toggle theme"
               >
-                {theme === "dark" ? <Sun className="h-4.5 w-4.5" /> : <Moon className="h-4.5 w-4.5" />}
-              </button>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={theme}
+                    initial={{ rotate: -90, opacity: 0, scale: 0.5 }}
+                    animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                    exit={{ rotate: 90, opacity: 0, scale: 0.5 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                  </motion.div>
+                </AnimatePresence>
+              </motion.button>
 
-              <a
+              {/* Call button */}
+              <motion.a
                 href="tel:9925435034"
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-brand-blue/20 text-brand-blue hover:bg-brand-blue hover:text-white dark:border-brand-red/20 dark:text-slate-100 dark:hover:bg-brand-red transition-all duration-300 text-xs font-bold"
+                whileHover={{ scale: 1.04 }}
+                whileTap={{ scale: 0.97 }}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-full border border-brand-blue/25 dark:border-brand-red/25 text-brand-blue dark:text-brand-red hover:bg-brand-blue hover:text-white dark:hover:bg-brand-red dark:hover:text-white transition-all text-xs font-bold shadow-sm"
               >
                 <Phone className="h-3.5 w-3.5" />
                 <span>Call Expert</span>
-              </a>
+              </motion.a>
 
+              {/* User / Sign In */}
               {userName ? (
-                <div className="flex items-center gap-3 pl-2 border-l border-slate-200 dark:border-slate-800">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-200">
+                <div className="flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+                  <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1">
                     <User className="h-3.5 w-3.5 text-brand-blue dark:text-brand-red" />
-                    <span>Hi, {userName}!</span>
-                  </div>
-                  <button
+                    Hi, {userName}!
+                  </span>
+                  <motion.button
+                    whileHover={{ scale: 1.1 }}
                     onClick={handleSignOut}
-                    className="p-2 rounded-xl text-slate-400 hover:text-brand-red dark:text-slate-500 dark:hover:text-brand-red transition-all cursor-pointer"
+                    className="p-1.5 rounded-lg text-slate-400 hover:text-brand-red transition-colors cursor-pointer"
                     title="Sign Out"
                   >
-                    <LogOut className="h-4.5 w-4.5" />
-                  </button>
+                    <LogOut className="h-4 w-4" />
+                  </motion.button>
                 </div>
               ) : (
-                <Link
-                  href="/auth"
-                  className="flex items-center gap-1 px-4 py-2 rounded-full bg-brand-blue dark:bg-brand-red hover:bg-brand-blue-dark dark:hover:bg-brand-red-dark text-white text-xs font-bold transition-all duration-300 shadow-md cursor-pointer"
-                >
-                  <User className="h-3.5 w-3.5" />
-                  <span>Sign In</span>
-                </Link>
+                <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}>
+                  <Link
+                    href="/auth"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-brand-blue to-brand-red text-white text-xs font-bold shadow-md hover:shadow-lg hover:shadow-brand-red/25 transition-all"
+                  >
+                    <User className="h-3.5 w-3.5" />
+                    <span>Sign In</span>
+                  </Link>
+                </motion.div>
               )}
             </div>
 
-            {/* Mobile Menu Actions */}
-            <div className="flex flex-row items-center gap-2 md:hidden">
+            {/* Mobile: theme + hamburger */}
+            <div className="flex items-center gap-2 md:hidden">
               <button
                 onClick={toggleTheme}
                 className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                aria-label="Toggle Color Theme"
               >
                 {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
               </button>
-
-              <button
+              <motion.button
+                whileTap={{ scale: 0.9 }}
                 onClick={() => setIsOpen(!isOpen)}
                 className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-                aria-label="Toggle Menu"
               >
-                {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </button>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={isOpen ? "close" : "open"}
+                    initial={{ rotate: -90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: 90, opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                  >
+                    {isOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                  </motion.div>
+                </AnimatePresence>
+              </motion.button>
             </div>
           </div>
         </div>
-      </header>
+      </motion.header>
 
       {/* Mobile Drawer */}
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-x-0 top-[60px] z-40 md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0b0f17] shadow-xl py-6 px-4 flex flex-col gap-4"
-          >
-            <div className="flex flex-col gap-2">
-              {navItems.map((item) => {
-                const isActive = pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href));
-                return (
-                  <Link
-                    key={item.label}
-                    href={item.href}
-                    onClick={() => setIsOpen(false)}
-                    className={`py-3 px-4 rounded-xl text-sm font-semibold transition-all ${
-                      isActive
-                        ? "bg-brand-blue/5 text-brand-blue dark:bg-brand-red/5 dark:text-brand-red font-bold"
-                        : "text-slate-700 dark:text-slate-200 hover:bg-brand-blue/5 hover:text-brand-blue dark:hover:bg-brand-red/5 dark:hover:text-brand-red"
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </div>
-            <hr className="border-slate-200 dark:border-slate-800 my-2" />
-            <div className="flex flex-col gap-3">
-              {userName ? (
-                <div className="flex flex-col gap-3 p-4 bg-slate-50 dark:bg-slate-900 rounded-2xl border border-slate-200/40 dark:border-slate-800/50">
-                  <div className="flex items-center gap-2 text-sm font-bold text-slate-800 dark:text-white">
-                    <User className="h-5 w-5 text-brand-blue" />
-                    <span>Logged in as: {userName}</span>
-                  </div>
-                  <button
-                    onClick={() => {
-                      handleSignOut();
-                      setIsOpen(false);
-                    }}
-                    className="flex items-center justify-center gap-2 w-full py-3 rounded-xl bg-red-500/10 hover:bg-red-500 hover:text-white text-red-500 text-sm font-bold transition-all cursor-pointer border border-red-500/20"
-                  >
-                    <LogOut className="h-4.5 w-4.5" />
-                    <span>Sign Out</span>
-                  </button>
-                </div>
-              ) : (
-                <Link
-                  href="/auth"
+          <>
+            {/* backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsOpen(false)}
+              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm md:hidden"
+            />
+            {/* panel */}
+            <motion.div
+              initial={{ x: "100%", opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: "100%", opacity: 0 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="fixed top-0 right-0 bottom-0 z-50 md:hidden w-80 bg-white dark:bg-[#0a0e18] shadow-2xl flex flex-col"
+            >
+              {/* panel top accent */}
+              <div className="h-1 bg-gradient-to-r from-brand-blue to-brand-red" />
+
+              <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
+                <Logo className="h-9 w-auto" textSize="text-xl" />
+                <motion.button
+                  whileTap={{ scale: 0.9 }}
                   onClick={() => setIsOpen(false)}
-                  className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-800 dark:text-white font-bold transition-all text-center border border-slate-200 dark:border-slate-800 text-sm cursor-pointer"
+                  className="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
                 >
-                  <User className="h-5 w-5" />
-                  <span>My Support Account</span>
-                </Link>
-              )}
-              <a
-                href="tel:9925435034"
-                onClick={() => setIsOpen(false)}
-                className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl bg-brand-blue text-white font-bold hover:bg-brand-blue-dark transition-all text-center text-sm"
-              >
-                <Phone className="h-5 w-5" />
-                <span>Call: 9925435034</span>
-              </a>
-            </div>
-          </motion.div>
+                  <X className="h-5 w-5" />
+                </motion.button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto py-4 px-4 space-y-1">
+                {navItems.map((item, i) => {
+                  const isActive =
+                    pathname === item.href ||
+                    (item.href !== "/" && pathname.startsWith(item.href));
+                  return (
+                    <motion.div
+                      key={item.label}
+                      initial={{ opacity: 0, x: 30 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: i * 0.04, duration: 0.3 }}
+                    >
+                      <Link
+                        href={item.href}
+                        onClick={() => setIsOpen(false)}
+                        className={`flex items-center py-3 px-4 rounded-2xl text-sm font-semibold transition-all ${isActive
+                            ? "bg-gradient-to-r from-brand-blue to-brand-red text-white shadow-md"
+                            : "text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800"
+                          }`}
+                      >
+                        {item.label}
+                      </Link>
+                    </motion.div>
+                  );
+                })}
+              </div>
+
+              <div className="p-4 border-t border-slate-100 dark:border-slate-800 space-y-3">
+                {userName ? (
+                  <div className="p-4 bg-slate-50 dark:bg-slate-900 rounded-2xl space-y-3">
+                    <p className="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                      <User className="h-4 w-4 text-brand-blue" />
+                      Logged in as: {userName}
+                    </p>
+                    <button
+                      onClick={() => { handleSignOut(); setIsOpen(false); }}
+                      className="w-full py-2.5 rounded-xl bg-red-50 dark:bg-red-950/30 text-red-500 text-sm font-bold border border-red-100 dark:border-red-900/40 hover:bg-red-500 hover:text-white transition-all"
+                    >
+                      Sign Out
+                    </button>
+                  </div>
+                ) : (
+                  <Link
+                    href="/auth"
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-gradient-to-r from-brand-blue to-brand-red text-white font-bold text-sm shadow-lg"
+                  >
+                    <User className="h-4 w-4" />
+                    Sign In / Register
+                  </Link>
+                )}
+                <a
+                  href="tel:9925435034"
+                  onClick={() => setIsOpen(false)}
+                  className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl border-2 border-brand-blue dark:border-brand-red text-brand-blue dark:text-brand-red font-bold text-sm hover:bg-brand-blue dark:hover:bg-brand-red hover:text-white dark:hover:text-white transition-all"
+                >
+                  <Phone className="h-4 w-4" />
+                  Call: 9925435034
+                </a>
+                <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400 font-semibold">
+                  <Zap className="h-3 w-3 text-brand-red" />
+                  Express 2-Hour Fix Available
+                </div>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </>

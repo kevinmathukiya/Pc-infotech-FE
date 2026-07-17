@@ -6,7 +6,7 @@ export const authService = {
    * Send OTP code to user email
    * POST /auth/forgot-password
    */
-  forgotPassword: async (email: string): Promise<ApiResponse<any>> => {
+  forgotPassword: async (email: string): Promise<ApiResponse<unknown>> => {
     return axiosInstance.post('/auth/forgot-password', { email });
   },
 
@@ -22,7 +22,7 @@ export const authService = {
    * Reset Password using retrieved resetToken
    * POST /auth/reset-password
    */
-  resetPassword: async (data: { token: string; password: string }): Promise<ApiResponse<any>> => {
+  resetPassword: async (data: { token: string; password: string }): Promise<ApiResponse<unknown>> => {
     return axiosInstance.post('/auth/reset-password', data);
   },
 };

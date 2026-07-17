@@ -1,272 +1,400 @@
 "use client";
 
 import React from "react";
-import { motion } from "framer-motion";
-import { 
-  ArrowRight, 
-  Phone, 
-  Sparkles, 
-  CheckCircle2, 
-  Shield, 
-  Wrench, 
-  Clock, 
-  Users,
+import { motion, useScroll, useTransform } from "framer-motion";
+import {
+  ArrowRight,
+  Phone,
+  Sparkles,
+  CheckCircle2,
+  Shield,
+  Wrench,
   HelpCircle,
-  Building
+  Building,
+  MapPin,
+  Award,
+  Zap,
+  Star,
 } from "lucide-react";
 import Link from "next/link";
 import BrandBadges from "../components/BrandBadges";
+import TechIllustration from "../components/TechIllustration";
 
+/* ── tiny helpers ─────────────────────────────────────────────────── */
+const fadeUp = (delay = 0) => ({
+  initial: { opacity: 0, y: 32 },
+  animate: { opacity: 1, y: 0 },
+  transition: { duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+});
+
+const stagger = {
+  animate: { transition: { staggerChildren: 0.12 } },
+};
+
+const SERVICES = [
+  {
+    href: "/services",
+    icon: Wrench,
+    title: "Our Services",
+    desc: "Printer repairs, laptop fixes, CCTV installations & AMC packages.",
+    color: "blue",
+  },
+  {
+    href: "/faqs",
+    icon: HelpCircle,
+    title: "Troubleshooting FAQs",
+    desc: "Fast, engineer-verified answers for common device errors.",
+    color: "red",
+  },
+  {
+    href: "/about",
+    icon: Building,
+    title: "About PC Infotech",
+    desc: "20+ year legacy of precision component repair in Surat.",
+    color: "blue",
+  },
+  {
+    href: "/contact",
+    icon: Phone,
+    title: "Contact & Support",
+    desc: "Reach our engineers directly or book a doorstep visit.",
+    color: "red",
+  },
+];
+
+/* ─────────────────────────────────────────────────────────────────── */
 export default function Home() {
+  const { scrollY } = useScroll();
+  const heroY = useTransform(scrollY, [0, 400], [0, -60]);
+
   return (
     <div className="flex flex-col">
-      {/* HERO SECTION */}
-      <section className="relative py-16 lg:py-24 overflow-hidden flex items-center bg-slate-50 dark:bg-[#0b0f17]">
-        {/* Animated Background Mesh */}
-        <div className="absolute inset-0 bg-grid-slate-900/[0.02] bg-[size:32px_32px] dark:bg-grid-slate-100/[0.01]" />
-        <div className="absolute top-1/4 left-1/10 w-96 h-96 bg-brand-blue/10 rounded-full filter blur-3xl opacity-70 animate-pulse pointer-events-none" />
-        <div className="absolute bottom-1/4 right-1/10 w-96 h-96 bg-brand-red/10 rounded-full filter blur-3xl opacity-70 animate-pulse pointer-events-none" style={{ animationDelay: "2s" }} />
+      {/* ═══════════════════════════════════════════════ HERO */}
+      <section className="relative min-h-screen flex items-center overflow-hidden hero-bg">
+        {/* Background Video */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            poster="/video/hp_smart_tank_5000.jfif"
+            className="w-full h-full object-cover"
+          >
+            <source src="/video/hp_smart_tank_5000.mp4" type="video/mp4" />
+          </video>
+        </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="grid lg:grid-cols-12 gap-12 items-center">
-            {/* Left Column: Headline & Action */}
-            <div className="lg:col-span-7 text-center lg:text-left space-y-6">
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-blue/10 text-brand-blue dark:bg-brand-red/10 dark:text-brand-red"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Surat's Most Trusted IT Specialists Since 2006</span>
+        <motion.div
+          style={{ y: heroY }}
+          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full py-20 lg:py-28"
+        >
+          <div className="grid lg:grid-cols-12 gap-14 items-center">
+            {/* ── LEFT: headline ── */}
+            <motion.div
+              className="lg:col-span-7 text-center lg:text-left"
+              variants={stagger}
+              initial="initial"
+              animate="animate"
+            >
+              {/* badge */}
+              <motion.div {...fadeUp(0)}>
+                <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold bg-brand-blue/10 text-brand-blue dark:bg-brand-red/15 dark:text-brand-red border border-brand-blue/20 dark:border-brand-red/25 mb-6">
+                  <motion.span
+                    animate={{ rotate: [0, 15, -15, 0] }}
+                    transition={{ duration: 2, repeat: Infinity, delay: 1 }}
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                  </motion.span>
+                  Surat&apos;s Most Trusted IT Specialists · Est. 2006
+                </span>
               </motion.div>
 
+              {/* headline */}
               <motion.h1
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.1 }}
-                className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-slate-900 dark:text-white"
+                {...fadeUp(0.1)}
+                className="text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] mb-6"
               >
-                Professional Service for <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-brand-blue to-brand-red font-black">
-                  HP & Canon Devices
+                <span className="text-slate-900 dark:text-white">Professional</span>
+                <br />
+                <span className="font-black">
+                  <span className="text-[#0096d6]">HP</span>
+                  <span className="text-slate-900 dark:text-white"> & </span>
+                  <span className="text-[#c41230]">Canon</span>
+                </span>
+                <br />
+                <span className="text-slate-900 dark:text-white text-4xl sm:text-5xl lg:text-6xl font-extrabold">
+                  Device Service
                 </span>
               </motion.h1>
 
+              {/* sub */}
               <motion.p
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.2 }}
-                className="max-w-2xl mx-auto lg:mx-0 text-lg sm:text-xl text-slate-600 dark:text-slate-400 leading-relaxed font-medium"
+                {...fadeUp(0.2)}
+                className="text-lg sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0 mb-8"
               >
-                Specialized printer repairing, laptop troubleshooting, CCTV integrations, and annual maintenance (AMC) packages. Get quick, reliable support at your doorstep in Surat.
+                Specialized printer repairs, laptop troubleshooting, CCTV installations
+                & AMC packages. Quick, reliable support at your doorstep in Surat.
               </motion.p>
 
-              {/* Hero CTAs */}
+              {/* CTAs */}
               <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: 0.3 }}
-                className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start pt-2"
+                {...fadeUp(0.3)}
+                className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-10"
+              >
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
+                  <Link
+                    href="/services"
+                    className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-brand-blue text-white font-bold text-base shadow-lg shadow-brand-blue/30 hover:shadow-brand-blue/50 hover:bg-brand-blue-dark transition-all"
+                  >
+                    <Wrench className="w-5 h-5" />
+                    <span>View Services</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                </motion.div>
+
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
+                  <a
+                    href="tel:9925435034"
+                    className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-brand-red text-white font-bold text-base shadow-lg shadow-brand-red/30 hover:shadow-brand-red/50 hover:bg-brand-red-dark transition-all pulse-action"
+                  >
+                    <Phone className="w-5 h-5" />
+                    <span>Call an Engineer</span>
+                  </a>
+                </motion.div>
+              </motion.div>
+
+              {/* trust checklist */}
+              <motion.div
+                {...fadeUp(0.4)}
+                className="flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-3"
+              >
+                {["Same-day Service", "Genuine Spares Only", "Doorstep Pick-up"].map((t) => (
+                  <span key={t} className="flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400 font-semibold">
+                    <CheckCircle2 className="w-4 h-4 text-brand-red shrink-0" />
+                    {t}
+                  </span>
+                ))}
+              </motion.div>
+            </motion.div>
+
+            {/* ── RIGHT: Tech Interactive Illustration ── */}
+            <motion.div
+              className="lg:col-span-5 flex justify-center w-full"
+              initial={{ opacity: 0, x: 50, scale: 0.92 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+            >
+              <TechIllustration />
+            </motion.div>
+          </div>
+        </motion.div>
+
+        {/* scroll indicator */}
+        <motion.div
+          className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1"
+          animate={{ y: [0, 8, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <span className="text-xs text-slate-400 font-semibold tracking-widest uppercase">Scroll</span>
+          <div className="w-px h-8 bg-gradient-to-b from-brand-blue to-brand-red" />
+        </motion.div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════ BRAND BADGES */}
+      <BrandBadges />
+
+      {/* ═══════════════════════════════════════════════ WHY US STRIP */}
+      <section className="py-12 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
+            className="bg-gradient-to-r from-brand-blue via-[#1e5878] to-brand-red rounded-[2rem] p-8 md:p-10 shadow-xl shadow-brand-blue/10 border border-white/10"
+          >
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-y-8 gap-x-4 lg:gap-0 w-full text-white items-center">
+              {[
+                { icon: Shield, value: "ISO", label: "Certified Center" },
+                { icon: Award, value: "20+", label: "Years Experience" },
+                { icon: Zap, value: "Express", label: "Same-Day Fix" },
+                { icon: MapPin, value: "6", label: "Surat Branches" },
+                { icon: Star, value: "4.9 ★", label: "Customer Rating" },
+              ].map((stat, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
+                  whileHover={{ scale: 1.05, y: -2 }}
+                  className={`flex flex-col lg:flex-row items-center text-center lg:text-left gap-3 lg:gap-4 px-2 lg:px-8 ${
+                    i < 4 ? "lg:border-r lg:border-white/15" : ""
+                  } ${
+                    i === 4 ? "col-span-2 md:col-span-1 lg:col-span-1" : ""
+                  }`}
+                >
+                  <motion.div
+                    whileHover={{ rotate: [0, -10, 10, 0] }}
+                    transition={{ duration: 0.5 }}
+                    className="p-2.5 sm:p-3 bg-white/10 rounded-2xl shrink-0"
+                  >
+                    <stat.icon className="w-5 h-5 sm:w-6 sm:h-6 md:w-7 md:h-7 text-white" />
+                  </motion.div>
+                  <div className="flex flex-col items-center lg:items-start">
+                    <div className="text-xl sm:text-2xl md:text-3xl font-black tracking-tight">{stat.value}</div>
+                    <div className="text-[10px] md:text-xs text-white/80 font-bold tracking-wide uppercase mt-0.5 leading-tight">{stat.label}</div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════ PORTALS */}
+      <section className="py-24 relative overflow-hidden">
+        {/* section bg blob */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-brand-blue/5 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-brand-red/5 rounded-full blur-3xl" />
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+          {/* heading */}
+          <motion.div
+            className="text-center mb-16"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <span className="inline-block px-4 py-1.5 rounded-full text-xs font-bold bg-brand-blue/10 text-brand-blue dark:bg-brand-red/10 dark:text-brand-red border border-brand-blue/15 dark:border-brand-red/20 mb-4">
+              Everything You Need
+            </span>
+            <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white">
+              Comprehensive Support{" "}
+              <span className="gradient-text">At Your Fingertips</span>
+            </h2>
+            <p className="mt-4 text-slate-500 dark:text-slate-400 max-w-xl mx-auto">
+              Navigate our specialized portals to estimate repairs, view pricing, browse our history, or make payments.
+            </p>
+          </motion.div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {SERVICES.map(({ href, icon: Icon, title, desc, color }, i) => (
+              <motion.div
+                key={href}
+                initial={{ opacity: 0, y: 40 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+                whileHover={{ y: -10, scale: 1.02 }}
+                className="group"
               >
                 <Link
-                  href="/faqs"
-                  className="px-8 py-4 rounded-2xl bg-brand-blue text-white font-bold text-base hover:bg-brand-blue-dark transition-all flex items-center justify-center gap-2 shadow-lg shadow-brand-blue/20 hover:shadow-brand-blue/30 active:scale-98"
+                  href={href}
+                  className="flex flex-col h-full glass-panel p-7 rounded-3xl border border-slate-200/60 dark:border-slate-800/80 hover:border-brand-blue/30 dark:hover:border-brand-red/30 transition-all shadow-sm hover:shadow-xl hover:shadow-brand-blue/10 dark:hover:shadow-brand-red/10"
                 >
-                  <span>Troubleshooting FAQs</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <motion.div
+                    className={`p-3.5 rounded-2xl w-fit mb-5 ${
+                      color === "blue"
+                        ? "bg-brand-blue/10 text-brand-blue"
+                        : "bg-brand-red/10 text-brand-red"
+                    }`}
+                    whileHover={{ rotate: [0, -10, 10, 0] }}
+                    transition={{ duration: 0.4 }}
+                  >
+                    <Icon className="w-6 h-6" />
+                  </motion.div>
+
+                  <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 group-hover:text-brand-blue dark:group-hover:text-brand-red transition-colors">
+                    {title}
+                  </h3>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed flex-1 mb-5">
+                    {desc}
+                  </p>
+
+                  <span className={`text-xs font-bold flex items-center gap-1.5 ${color === "blue" ? "text-brand-blue" : "text-brand-red"}`}>
+                    <span>Explore</span>
+                    <motion.div
+                      className="group-hover:translate-x-2 transition-transform"
+                    >
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </motion.div>
+                  </span>
                 </Link>
-                <a
-                  href="tel:9925435034"
-                  className="px-8 py-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-bold text-base hover:border-brand-red/30 dark:hover:border-brand-red/30 transition-all flex items-center justify-center gap-2 shadow-md hover:bg-slate-50 dark:hover:bg-slate-800/50"
-                >
-                  <Phone className="w-4 h-4" />
-                  <span>Talk to Engineer</span>
-                </a>
               </motion.div>
-
-              {/* Micro checklist items */}
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.8, delay: 0.4 }}
-                className="grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-3 pt-6 text-sm text-slate-500 dark:text-slate-400 font-semibold"
-              >
-                <div className="flex items-center gap-1.5 justify-center lg:justify-start">
-                  <CheckCircle2 className="w-4.5 h-4.5 text-brand-red shrink-0" />
-                  <span>Same-day Service</span>
-                </div>
-                <div className="flex items-center gap-1.5 justify-center lg:justify-start">
-                  <CheckCircle2 className="w-4.5 h-4.5 text-brand-red shrink-0" />
-                  <span>Genuine Spares Only</span>
-                </div>
-                <div className="flex items-center gap-1.5 justify-center lg:justify-start">
-                  <CheckCircle2 className="w-4.5 h-4.5 text-brand-red shrink-0" />
-                  <span>Doorstep Pick-up</span>
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Right Column: Visual Component Mockup */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="lg:col-span-5 relative"
-            >
-              <div className="relative mx-auto max-w-sm sm:max-w-md bg-gradient-to-tr from-brand-blue/10 to-brand-red/10 p-4 rounded-[40px] border border-slate-200/50 dark:border-slate-800/50 shadow-2xl">
-                {/* Internal floating mock service summary card */}
-                <div className="bg-white dark:bg-slate-900 rounded-[32px] p-6 sm:p-8 space-y-6 relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-brand-red/5 rounded-bl-full pointer-events-none" />
-
-                  <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800/80">
-                    <div>
-                      <span className="text-xs font-bold text-slate-400 uppercase tracking-widest block">STORE METRICS</span>
-                      <h4 className="text-base font-extrabold text-slate-800 dark:text-white mt-0.5">Service Center Rating</h4>
-                    </div>
-                    <span className="text-xs font-extrabold px-3 py-1 bg-green-500/10 text-green-600 rounded-full">
-                      ACTIVE
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-100 dark:border-slate-800">
-                      <Users className="w-5 h-5 text-brand-blue mb-2" />
-                      <span className="text-xs text-slate-400 block font-semibold">Happy Clients</span>
-                      <span className="text-lg font-black text-slate-800 dark:text-white">10K+</span>
-                    </div>
-                    <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-100 dark:border-slate-800">
-                      <Wrench className="w-5 h-5 text-brand-red mb-2" />
-                      <span className="text-xs text-slate-400 block font-semibold">Repairs Done</span>
-                      <span className="text-lg font-black text-slate-800 dark:text-white">25K+</span>
-                    </div>
-                    <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-100 dark:border-slate-800">
-                      <Shield className="w-5 h-5 text-brand-blue mb-2" />
-                      <span className="text-xs text-slate-400 block font-semibold">Years in Surat</span>
-                      <span className="text-lg font-black text-slate-800 dark:text-white">20+</span>
-                    </div>
-                    <div className="p-4 bg-slate-50 dark:bg-slate-950 rounded-2xl border border-slate-100 dark:border-slate-800">
-                      <Clock className="w-5 h-5 text-brand-red mb-2" />
-                      <span className="text-xs text-slate-400 block font-semibold">Avg. Turnaround</span>
-                      <span className="text-lg font-black text-slate-800 dark:text-white">2 Hrs</span>
-                    </div>
-                  </div>
-
-                  <div className="p-4 bg-brand-blue/5 rounded-2xl border border-brand-blue/10 flex items-center justify-between text-xs font-semibold text-brand-blue dark:text-slate-200">
-                    <span>Standard Callout Response:</span>
-                    <span className="font-bold text-brand-red">Within 1 Hour</span>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* BRANDS & CAPABILITIES SHOWCASE */}
-      <BrandBadges />
+      {/* ═══════════════════════════════════════════════ CTA BANNER */}
+      <section className="py-20 relative overflow-hidden">
+        <motion.div
+          className="absolute inset-0 bg-gradient-to-br from-brand-blue via-[#1e5878] to-brand-red"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8 }}
+        />
+        {/* bokeh circles */}
+        {[...Array(5)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute rounded-full bg-white/5"
+            style={{
+              width: `${80 + i * 60}px`,
+              height: `${80 + i * 60}px`,
+              top: `${10 + i * 15}%`,
+              left: `${5 + i * 18}%`,
+            }}
+            animate={{ y: [0, -20, 0], x: [0, 10, 0] }}
+            transition={{ duration: 5 + i, repeat: Infinity, ease: "easeInOut", delay: i * 0.7 }}
+          />
+        ))}
 
-      {/* SECTION PORTALS (QUICK LINKS TO SUB-PAGES) */}
-      <section className="py-20 bg-white dark:bg-[#080c12] relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-              Comprehensive Support At Your Fingertips
-            </h2>
-            <p className="mt-4 text-slate-600 dark:text-slate-400">
-              Navigate through our specialized portals to estimate repairs, view pricing lists, learn about our history, or make digital transactions.
+        <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 30, scale: 0.95 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <p className="text-white/70 text-sm font-bold uppercase tracking-widest mb-3">
+              Ready to fix your device?
             </p>
-          </div>
+            <h2 className="text-3xl sm:text-5xl font-black text-white mb-5">
+              Get Expert Help Today —{" "}
+              <span className="text-yellow-300">Same Day!</span>
+            </h2>
+            <p className="text-white/80 text-lg mb-10 max-w-xl mx-auto">
+              Call our engineers now or walk in to any of our 6 Surat locations. No appointment needed.
+            </p>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Link to Services */}
-            <Link
-              href="/services"
-              className="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/80 hover:border-brand-blue/20 dark:hover:border-brand-red/20 hover:-translate-y-1.5 transition-all duration-300 group flex flex-col justify-between"
-            >
-              <div>
-                <div className="p-3 bg-brand-blue/10 rounded-2xl text-brand-blue w-fit mb-4">
-                  <Wrench className="w-6 h-6" />
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 group-hover:text-brand-blue dark:group-hover:text-brand-red transition-colors">
-                  Our Services
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-6">
-                  Check out standard pricing guidelines and detailed summaries for printers, laptops, and CCTV systems.
-                </p>
-              </div>
-              <span className="text-xs font-bold text-brand-blue dark:text-brand-red flex items-center gap-1">
-                <span>View Services</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </span>
-            </Link>
-
-            {/* Link to FAQs */}
-            <Link
-              href="/faqs"
-              className="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/80 hover:border-brand-blue/20 dark:hover:border-brand-red/20 hover:-translate-y-1.5 transition-all duration-300 group flex flex-col justify-between"
-            >
-              <div>
-                <div className="p-3 bg-brand-red/10 rounded-2xl text-brand-red w-fit mb-4">
-                  <HelpCircle className="w-6 h-6" />
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 group-hover:text-brand-blue dark:group-hover:text-brand-red transition-colors">
-                  Troubleshooting FAQs
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-6 font-semibold">
-                  Find fast, verified answers and steps prepared by our technical engineering team for common errors.
-                </p>
-              </div>
-              <span className="text-xs font-bold text-brand-blue dark:text-brand-red flex items-center gap-1">
-                <span>View Solution Guides</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </span>
-            </Link>
-
-            {/* Link to About */}
-            <Link
-              href="/about"
-              className="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/80 hover:border-brand-blue/20 dark:hover:border-brand-red/20 hover:-translate-y-1.5 transition-all duration-300 group flex flex-col justify-between"
-            >
-              <div>
-                <div className="p-3 bg-brand-blue/10 rounded-2xl text-brand-blue w-fit mb-4">
-                  <Building className="w-6 h-6" />
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 group-hover:text-brand-blue dark:group-hover:text-brand-red transition-colors">
-                  About PC Infotech
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-6">
-                  Learn about our 20+ year legacy in Surat and check out our precision component repair labs.
-                </p>
-              </div>
-              <span className="text-xs font-bold text-brand-blue dark:text-brand-red flex items-center gap-1">
-                <span>Learn More</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </span>
-            </Link>
-
-            {/* Link to Contact */}
-            <Link
-              href="/contact"
-              className="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/80 hover:border-brand-blue/20 dark:hover:border-brand-red/20 hover:-translate-y-1.5 transition-all duration-300 group flex flex-col justify-between"
-            >
-              <div>
-                <div className="p-3 bg-brand-red/10 rounded-2xl text-brand-red w-fit mb-4">
-                  <Phone className="w-6 h-6" />
-                </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-2 group-hover:text-brand-blue dark:group-hover:text-brand-red transition-colors">
-                  Contact & Support
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-6">
-                  Get directions to our Adajan office, view active lines, or send technical questions to our engineers.
-                </p>
-              </div>
-              <span className="text-xs font-bold text-brand-blue dark:text-brand-red flex items-center gap-1">
-                <span>Contact Us</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-              </span>
-            </Link>
-          </div>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <motion.a
+                href="tel:9925435034"
+                whileHover={{ scale: 1.06 }}
+                whileTap={{ scale: 0.97 }}
+                className="inline-flex items-center gap-2.5 px-9 py-4 rounded-2xl bg-white text-brand-blue font-black text-base shadow-xl hover:shadow-2xl transition-all"
+              >
+                <Phone className="w-5 h-5" />
+                <span>Call: 9925435034</span>
+              </motion.a>
+              <motion.div whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.97 }}>
+                <Link
+                  href="/locations"
+                  className="inline-flex items-center gap-2.5 px-9 py-4 rounded-2xl bg-white/15 border border-white/30 text-white font-bold text-base hover:bg-white/25 transition-all"
+                >
+                  <MapPin className="w-5 h-5" />
+                  <span>Find Nearest Branch</span>
+                </Link>
+              </motion.div>
+            </div>
+          </motion.div>
         </div>
       </section>
     </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { productService, sparePartService, categoryService, IProduct, ISparePart, ICategory } from "../../lib/api";
 import { motion, AnimatePresence } from "framer-motion";
@@ -16,9 +16,7 @@ import {
   Droplet, 
   CheckCircle2, 
   Wrench,
-  ExternalLink,
   RotateCcw,
-  SlidersHorizontal,
   ChevronLeft,
   ChevronRight,
   ArrowRight
@@ -26,10 +24,210 @@ import {
 
 type CategoryFilter = "all" | "laptop" | "printer" | "camera" | "scanner";
 
+// ── SparePartCard — same flip-card design as ProductCard ──────────────────────
+function SparePartCard({ part, formatPrice }: { part: ISparePart; formatPrice: (n: number) => string }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const brandName = part.brand || "Brand";
+  const isHP = brandName.toLowerCase() === "hp";
+  const brandGlow = isHP ? "rgba(0, 150, 214, 0.12)" : "rgba(227, 6, 19, 0.12)";
+  const brandColor = isHP ? "#0096D6" : "#E30613";
+  const hoverBorder = isHP ? "hover:border-[#0096D6]/45" : "hover:border-[#E30613]/45";
+  const categoryName = part.category?.name || "Spare Parts";
+  const parentName = typeof part.product === "object" && part.product ? part.product.name : "Genuine Model";
+
+  const allImages: string[] =
+    part.images?.length > 0
+      ? part.images.map((img) => img.url)
+      : [(part.thumbnail as { url: string } | undefined)?.url || "/image/hp_image.webp"];
+
+  useEffect(() => {
+    if (isHovered && !isExpanded && allImages.length > 1) {
+      intervalRef.current = setInterval(() => {
+        setCurrentImageIndex((prev) => (prev + 1) % allImages.length);
+      }, 1200);
+    } else {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      if (!isHovered) setCurrentImageIndex(0);
+    }
+    return () => {
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
+  }, [isHovered, isExpanded, allImages.length]);
+
+  return (
+    <motion.div
+      layout
+      onHoverStart={() => setIsHovered(true)}
+      onHoverEnd={() => setIsHovered(false)}
+      whileHover={{
+        y: -6,
+        scale: 1.015,
+        boxShadow: `0 20px 30px -10px ${brandGlow}`,
+      }}
+      transition={{ duration: 0.3, type: "spring", stiffness: 300, damping: 22 }}
+      className={`glass-panel rounded-[28px] border bg-white dark:bg-slate-900/50 flex flex-col justify-between overflow-hidden relative cursor-default transition-all duration-300 h-[390px] w-full ${
+        isExpanded
+          ? "border-slate-200 dark:border-slate-800"
+          : `border-slate-300/60 dark:border-slate-800/80 ${hoverBorder}`
+      }`}
+    >
+      <AnimatePresence mode="wait">
+        {!isExpanded ? (
+          // State A: Full-bleed image card
+          <motion.div
+            key="image-view"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            className="absolute inset-0 h-full w-full overflow-hidden"
+          >
+            {/* Full-card crossfade image slideshow */}
+            <div className="absolute inset-0 z-0">
+              <AnimatePresence mode="sync">
+                <motion.img
+                  key={allImages[currentImageIndex]}
+                  src={allImages[currentImageIndex]}
+                  alt={`${part.name} view ${currentImageIndex + 1}`}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.7, ease: "easeInOut" }}
+                  className="absolute inset-0 w-full h-full object-cover"
+                />
+              </AnimatePresence>
+            </div>
+
+            {/* Brand Badge — top right */}
+            <div className="absolute top-3 right-3 z-20">
+              <span
+                className="text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider text-white shadow-sm"
+                style={{ backgroundColor: brandColor }}
+              >
+                {brandName} Genuine
+              </span>
+            </div>
+
+            {/* Overlay text & button at bottom */}
+            <div className="absolute bottom-0 left-0 right-0 z-20 p-4 space-y-0.5">
+              <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-slate-950/95 via-slate-950/70 to-transparent pointer-events-none z-0" />
+              <div className="relative z-10">
+                <span className="text-[9px] font-black tracking-widest text-slate-300 uppercase block">
+                  {categoryName}
+                </span>
+                <h3 className="text-sm font-black text-white line-clamp-1 leading-snug">
+                  {part.name}
+                </h3>
+                <div className="flex items-center gap-1.5 text-xs font-bold mt-0.5">
+                  <span className="text-base font-black text-white">{formatPrice(part.price)}</span>
+                  <span className="text-[10px] text-slate-400 line-through">{formatPrice(part.price * 1.1)}</span>
+                </div>
+                <button
+                  onClick={(e) => { e.stopPropagation(); setIsExpanded(true); }}
+                  className="w-full py-1.5 pl-4 pr-1 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md text-white font-bold text-[11px] flex justify-between items-center transition-all border border-white/10 cursor-pointer mt-2"
+                >
+                  <span className="flex-1 text-center font-extrabold tracking-wider">See more</span>
+                  <div className="w-6 h-6 rounded-full bg-white text-slate-900 flex items-center justify-center shrink-0 shadow-md">
+                    <ArrowRight className="w-3.5 h-3.5 text-slate-800" />
+                  </div>
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        ) : (
+          // State B: Details card
+          <motion.div
+            key="details-view"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            className="flex flex-col h-full w-full justify-between overflow-hidden bg-white dark:bg-[#0c111c]"
+          >
+            <div>
+              {/* Full-bleed top image */}
+              <div className="relative h-[150px] overflow-hidden shrink-0">
+                <img src={allImages[0]} alt={part.name} className="w-full h-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent pointer-events-none" />
+                <span
+                  className="absolute top-2 right-2 text-[9px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider text-white shadow-sm"
+                  style={{ backgroundColor: brandColor }}
+                >
+                  {brandName}
+                </span>
+              </div>
+
+              {/* Title & Category */}
+              <div className="space-y-0.5 px-4 mt-3">
+                <span className="text-[9px] font-black tracking-widest text-slate-500 uppercase block">
+                  {categoryName}
+                </span>
+                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white line-clamp-1 leading-tight">
+                  {part.name}
+                </h3>
+              </div>
+
+              {/* Description */}
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-2 line-clamp-2 leading-relaxed font-semibold px-4">
+                {part.shortDescription}
+              </p>
+
+              {/* Three-Column Metadata */}
+              <div className="grid grid-cols-3 gap-2 border-t border-slate-100 dark:border-slate-800/60 pt-3 mt-3 mx-4">
+                <div>
+                  <span className="text-[11px] font-black text-slate-800 dark:text-white block leading-none truncate">
+                    {formatPrice(part.price)}
+                  </span>
+                  <span className="text-[8px] font-bold text-slate-400 block mt-1 uppercase">Price</span>
+                </div>
+                <div>
+                  <span className="text-[11px] font-black text-slate-800 dark:text-white block leading-none truncate">
+                    {brandName}
+                  </span>
+                  <span className="text-[8px] font-bold text-slate-400 block mt-1 uppercase">Brand</span>
+                </div>
+                <div>
+                  <span className="text-[11px] font-black text-slate-800 dark:text-white block leading-none truncate">
+                    {part.warranty || "1-Yr"}
+                  </span>
+                  <span className="text-[8px] font-bold text-slate-400 block mt-1 uppercase">Warranty</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom Actions */}
+            <div className="flex justify-between items-center px-4 pb-4 pt-2.5 border-t border-slate-100 dark:border-slate-800/60 shrink-0">
+              <button
+                onClick={(e) => { e.stopPropagation(); setIsExpanded(false); }}
+                className="text-xs font-extrabold text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer px-2 py-1 transition-colors"
+              >
+                Go Back
+              </button>
+              <Link
+                href={`/spare-parts/${part.slug}`}
+                className="px-4 py-2 rounded-full text-white font-extrabold text-xs shadow-md transition-all cursor-pointer flex items-center justify-center"
+                style={{ backgroundColor: brandColor }}
+              >
+                See details
+              </Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
 export default function SparePartsPage() {
   const router = useRouter();
   const [spareParts, setSpareParts] = useState<ISparePart[]>([]);
-  const [products, setProducts] = useState<IProduct[]>([]);
   const [categories, setCategories] = useState<ICategory[]>([]);
   const [activeSparesSummary, setActiveSparesSummary] = useState<ISparePart[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>("all");
@@ -42,6 +240,14 @@ export default function SparePartsPage() {
   const [totalPages, setTotalPages] = useState<number>(1);
   const [totalParts, setTotalParts] = useState<number>(0);
   const limit = 9;
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    }).format(price);
+  };
 
   const handleWhatsAppClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const isLoggedIn = !!localStorage.getItem("userName");
@@ -67,7 +273,7 @@ export default function SparePartsPage() {
             setCategories(catRes.data.categories || []);
           }
           if (prodRes.success) {
-            setProducts(prodRes.data.products || []);
+            // products loaded but not set to unused state
           }
           if (summaryRes.success) {
             setActiveSparesSummary(summaryRes.data.spareParts || []);
@@ -93,7 +299,7 @@ export default function SparePartsPage() {
 
     const hasLaptop = activeSparesSummary.some((part) => {
       const parentProduct = part.product;
-      const parentCatSlug = typeof parentProduct === 'object' ? (parentProduct?.category as any)?.slug || '' : '';
+      const parentCatSlug = typeof parentProduct === 'object' && parentProduct ? (parentProduct?.category as ICategory)?.slug || '' : '';
       const partCatSlug = part.category?.slug || '';
       return parentCatSlug.includes("laptop") || parentCatSlug.includes("desktop") || partCatSlug.includes("laptop");
     });
@@ -101,7 +307,7 @@ export default function SparePartsPage() {
 
     const hasPrinter = activeSparesSummary.some((part) => {
       const parentProduct = part.product;
-      const parentCatSlug = typeof parentProduct === 'object' ? (parentProduct?.category as any)?.slug || '' : '';
+      const parentCatSlug = typeof parentProduct === 'object' && parentProduct ? (parentProduct?.category as ICategory)?.slug || '' : '';
       const partCatSlug = part.category?.slug || '';
       return parentCatSlug.includes("printer") || partCatSlug.includes("printer");
     });
@@ -109,15 +315,15 @@ export default function SparePartsPage() {
 
     const hasCamera = activeSparesSummary.some((part) => {
       const parentProduct = part.product;
-      const parentCatSlug = typeof parentProduct === 'object' ? (parentProduct?.category as any)?.slug || '' : '';
+      const parentCatSlug = typeof parentProduct === 'object' && parentProduct ? (parentProduct?.category as ICategory)?.slug || '' : '';
       const partCatSlug = part.category?.slug || '';
-      return parentCatSlug.includes("camera") || parentCatSlug.includes("accessories") || partCatSlug.includes("camera") || partCatSlug.includes("accessories");
+      return parentCatSlug.includes("camera") || partCatSlug.includes("camera");
     });
     if (hasCamera) tabs.push("camera");
 
     const hasScanner = activeSparesSummary.some((part) => {
       const parentProduct = part.product;
-      const parentCatSlug = typeof parentProduct === 'object' ? (parentProduct?.category as any)?.slug || '' : '';
+      const parentCatSlug = typeof parentProduct === 'object' && parentProduct ? (parentProduct?.category as ICategory)?.slug || '' : '';
       const partCatSlug = part.category?.slug || '';
       return parentCatSlug.includes("scanner") || partCatSlug.includes("scanner");
     });
@@ -127,24 +333,44 @@ export default function SparePartsPage() {
   }, [activeSparesSummary]);
 
   // Get Category IDs matching selected category tab
-  const getCategoryIdsForFilter = (cat: CategoryFilter) => {
+  const getCategoryIdsForFilter = React.useCallback((cat: CategoryFilter) => {
     if (cat === "all") return [];
     return categories
       .filter((c) => {
         const slug = c.slug.toLowerCase();
         if (cat === "laptop") return slug.includes("laptop") || slug.includes("desktop");
-        if (cat === "printer") return slug.includes("printer");
-        if (cat === "camera") return slug.includes("camera") || slug.includes("accessories");
+        if (cat === "printer") {
+          return (
+            slug.includes("printer") ||
+            slug.includes("ink") ||
+            slug.includes("toner") ||
+            slug.includes("cartridge") ||
+            slug.includes("accessories")
+          );
+        }
+        if (cat === "camera") return slug.includes("camera");
         if (cat === "scanner") return slug.includes("scanner");
         return false;
       })
       .map((c) => c._id);
+  }, [categories]);
+
+  // Handlers for state changes replacing effects
+  const handleCategoryChange = (cat: CategoryFilter) => {
+    setSelectedCategory(cat);
+    setSelectedProductModel(null);
+    setCurrentPage(1);
   };
 
-  // Reset page when filters change
-  useEffect(() => {
+  const handleProductModelChange = (model: IProduct | null) => {
+    setSelectedProductModel(model);
     setCurrentPage(1);
-  }, [selectedCategory, selectedProductModel, search]);
+  };
+
+  const handleSearchChange = (val: string) => {
+    setSearch(val);
+    setCurrentPage(1);
+  };
 
   // Load paginated spare parts from the backend based on query filters and page
   useEffect(() => {
@@ -152,7 +378,7 @@ export default function SparePartsPage() {
     const fetchSpareParts = async () => {
       setLoading(true);
       try {
-        const params: any = {
+        const params: Record<string, unknown> = {
           page: currentPage,
           limit: limit,
         };
@@ -183,9 +409,12 @@ export default function SparePartsPage() {
             setError(response.message || "Failed to load genuine parts.");
           }
         }
-      } catch (err: any) {
+      } catch (err) {
         if (active) {
-          setError(err.message || "An error occurred while loading genuine parts.");
+          const errMsg = err && typeof err === "object" && "message" in err
+            ? String((err as { message: string }).message)
+            : "An error occurred while loading genuine parts.";
+          setError(errMsg);
         }
       } finally {
         if (active) {
@@ -203,13 +432,10 @@ export default function SparePartsPage() {
       active = false;
       clearTimeout(timer);
     };
-  }, [selectedCategory, selectedProductModel, search, currentPage, categories]);
+  }, [selectedCategory, selectedProductModel, search, currentPage, categories, getCategoryIdsForFilter]);
 
   // When category changes, reset the selected product model
-  const handleCategoryChange = (cat: CategoryFilter) => {
-    setSelectedCategory(cat);
-    setSelectedProductModel(null);
-  };
+  // handleCategoryChange is used in tab selection buttons directly
 
   const getCompatibility = (part: ISparePart) => {
     if (part.compatibleModels) return part.compatibleModels;
@@ -242,7 +468,7 @@ export default function SparePartsPage() {
   const filteredModels = React.useMemo(() => {
     const matchingParts = activeSparesSummary.filter((part) => {
       const parentProduct = part.product;
-      const parentCatSlug = typeof parentProduct === 'object' ? (parentProduct?.category as any)?.slug || '' : '';
+      const parentCatSlug = typeof parentProduct === 'object' && parentProduct ? (parentProduct?.category as ICategory)?.slug || '' : '';
       const partCatSlug = part.category?.slug || '';
 
       const isLaptop = parentCatSlug.includes("laptop") || parentCatSlug.includes("desktop") || partCatSlug.includes("laptop");
@@ -269,44 +495,74 @@ export default function SparePartsPage() {
   // Spare parts are filtered and paginated backend-side
   const filteredParts = spareParts;
 
-  const getWhatsAppLink = (part: ISparePart) => {
-    const parentName = typeof part.product === 'object' && part.product ? part.product.name : "HP/Canon Model";
-    const text = `Hello PC Infotech! 👋
-I'm interested in purchasing this original spare part:
-━━━━━━━━━━━━━━━━━━━━
-📦 Part Name: ${part.name}
-🔢 Part No (SKU): ${part.sku}
-🏷️ Brand: ${part.brand?.name || "HP/Canon"}
-💻 For Model: ${parentName}
-🔧 Compatibility: ${getCompatibility(part)}
-━━━━━━━━━━━━━━━━━━━━
-Please let me know the pricing and delivery details. Thank you!`;
-    return `https://wa.me/9925435034?text=${encodeURIComponent(text)}`;
-  };
+  // getWhatsAppLink is not used in this view
 
   return (
-    <div className="flex flex-col bg-slate-50 dark:bg-[#0b0f17] min-h-screen">
+    <div className="flex flex-col bg-slate-50 dark:bg-[#070b11] min-h-screen">
       {/* Hero Header */}
-      <section className="relative py-20 bg-white dark:bg-[#080c12] border-b border-slate-200/50 dark:border-slate-800/50 overflow-hidden">
-        {/* Decorative background glows */}
-        <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-72 h-72 bg-brand-blue/5 rounded-full filter blur-3xl pointer-events-none" />
-        <div className="absolute top-1/3 right-1/4 -translate-y-1/2 w-64 h-64 bg-brand-red/5 rounded-full filter blur-3xl pointer-events-none" />
+      <section className="relative py-20 border-b border-slate-200/45 dark:border-slate-900/60 overflow-hidden">
+        {/* Background Video */}
+        <div className="absolute inset-0 z-0 overflow-hidden">
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-full object-cover"
+          >
+            <source src="/video/12ed994ac5c2d982bac658274625cc76_720w.mp4" type="video/mp4" />
+          </video>
+        </div>
+
+        {/* Dark overlay for contrast and readability */}
+        <div className="absolute inset-0 bg-slate-950/70 dark:bg-slate-950/85 pointer-events-none z-10" />
+
+        {/* Subtle grid pattern overlay */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808008_1px,transparent_1px),linear-gradient(to_bottom,#80808008_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none z-10" />
         
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative text-center sm:text-left">
+        {/* Animated floating blurred glowing shapes */}
+        <motion.div
+          animate={{
+            x: [0, 40, -30, 0],
+            y: [0, -40, 20, 0],
+            scale: [1, 1.2, 0.9, 1],
+          }}
+          transition={{
+            duration: 15,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute top-1/2 left-1/4 -translate-y-1/2 w-80 h-80 bg-brand-blue/10 dark:bg-brand-blue/5 rounded-full filter blur-3xl pointer-events-none z-10"
+        />
+        <motion.div
+          animate={{
+            x: [0, -30, 50, 0],
+            y: [0, 30, -40, 0],
+            scale: [1, 0.9, 1.15, 1],
+          }}
+          transition={{
+            duration: 18,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute top-1/3 right-1/4 -translate-y-1/2 w-80 h-80 bg-brand-red/10 dark:bg-brand-red/5 rounded-full filter blur-3xl pointer-events-none z-10"
+        />
+        
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20 text-center sm:text-left">
           <motion.div 
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-brand-blue/10 text-brand-blue dark:bg-brand-red/10 text-brand-red mb-4"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/10 text-white dark:bg-brand-red/10 dark:text-brand-red mb-4"
           >
-            <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+            <Sparkles className="w-3.5 h-3.5" />
             <span>100% Original HP & Canon Spares</span>
           </motion.div>
           <motion.h1 
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-slate-900 dark:text-white"
+            className="text-4xl sm:text-5xl font-black tracking-tight text-white leading-tight"
           >
             Genuine Spare Parts Catalog
           </motion.h1>
@@ -314,7 +570,7 @@ Please let me know the pricing and delivery details. Thank you!`;
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="mt-3 text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed font-medium"
+            className="mt-4 text-base sm:text-lg text-slate-200 dark:text-slate-200 max-w-3xl leading-relaxed font-medium"
           >
             Find original replacement parts tailored specifically for your HP & Canon printers, laptops, scanners, and CCTV devices. Select your category and model below to view compatible products.
           </motion.p>
@@ -331,13 +587,22 @@ Please let me know the pricing and delivery details. Thank you!`;
               <button
                 key={cat}
                 onClick={() => handleCategoryChange(cat)}
-                className={`px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
+                className={`px-5 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer relative overflow-hidden ${
                   selectedCategory === cat
-                    ? "bg-brand-blue text-white shadow-md dark:bg-brand-red"
-                    : "text-slate-600 dark:text-slate-400 hover:text-slate-850 dark:hover:text-slate-200 hover:bg-slate-350/20 dark:hover:bg-slate-800/40"
+                    ? "text-white"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 }`}
               >
-                {cat === "all" ? "All Spares" : cat === "laptop" ? "Laptops" : cat === "printer" ? "Printers" : cat === "camera" ? "Cameras" : "Scanners"}
+                <span className="relative z-10">
+                  {cat === "all" ? "All Spares" : cat === "laptop" ? "Laptops" : cat === "printer" ? "Printers" : cat === "camera" ? "Cameras" : "Scanners"}
+                </span>
+                {selectedCategory === cat && (
+                  <motion.span
+                    layoutId="activeSpareCategory"
+                    className="absolute inset-0 bg-gradient-to-r from-brand-blue to-brand-red z-0 shadow-sm"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
               </button>
             ))}
           </div>
@@ -349,7 +614,7 @@ Please let me know the pricing and delivery details. Thank you!`;
               type="text"
               placeholder="Search by part name, model, SKU..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => handleSearchChange(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-brand-blue dark:focus:border-brand-red focus:ring-1 focus:ring-brand-blue dark:focus:ring-brand-red"
             />
           </div>
@@ -364,7 +629,7 @@ Please let me know the pricing and delivery details. Thank you!`;
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.3 }}
-              className="mb-8 p-6 bg-white dark:bg-[#0e1320] rounded-3xl border border-slate-200/60 dark:border-slate-800/80 shadow-sm overflow-hidden"
+              className="mb-8 p-6 bg-white dark:bg-slate-900/50 rounded-3xl border border-slate-200/60 dark:border-slate-800/80 shadow-sm overflow-hidden"
             >
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs uppercase font-extrabold text-slate-400 dark:text-slate-500 tracking-wider flex items-center gap-1.5">
@@ -373,7 +638,7 @@ Please let me know the pricing and delivery details. Thank you!`;
                 </span>
                 {selectedProductModel && (
                   <button 
-                    onClick={() => setSelectedProductModel(null)}
+                    onClick={() => handleProductModelChange(null)}
                     className="text-xs font-bold text-brand-blue dark:text-brand-red hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
@@ -383,11 +648,11 @@ Please let me know the pricing and delivery details. Thank you!`;
               </div>
               <div className="flex flex-wrap gap-2.5">
                 <button
-                  onClick={() => setSelectedProductModel(null)}
+                  onClick={() => handleProductModelChange(null)}
                   className={`px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all cursor-pointer border ${
                     selectedProductModel === null
                       ? "bg-slate-900 border-slate-900 text-white dark:bg-slate-100 dark:border-slate-100 dark:text-slate-900 shadow-sm"
-                      : "bg-slate-50 border-slate-200 text-slate-650 hover:border-slate-400 dark:bg-slate-900/60 dark:border-slate-800 dark:text-slate-400 dark:hover:border-slate-700"
+                      : "bg-slate-50 border-slate-200 text-slate-600 hover:border-slate-400 dark:bg-slate-950/60 dark:border-slate-800 dark:text-slate-400 dark:hover:border-slate-700"
                   }`}
                 >
                   All {getCategorySingularName(selectedCategory)} Models
@@ -400,14 +665,14 @@ Please let me know the pricing and delivery details. Thank you!`;
                   filteredModels.map((model) => (
                     <button
                       key={model._id}
-                      onClick={() => setSelectedProductModel(model)}
+                      onClick={() => handleProductModelChange(model)}
                       className={`px-4 py-2.5 rounded-2xl text-xs font-extrabold transition-all cursor-pointer border flex items-center gap-2 ${
                         selectedProductModel?._id === model._id
                           ? "bg-brand-blue border-brand-blue text-white dark:bg-brand-red dark:border-brand-red shadow-sm"
-                          : "bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-400 dark:bg-slate-900/60 dark:border-slate-800 dark:text-slate-355 dark:hover:border-slate-700"
+                          : "bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-400 dark:bg-slate-950/60 dark:border-slate-800 dark:text-slate-300 dark:hover:border-slate-700"
                       }`}
                     >
-                      <span className={`w-2 h-2 rounded-full ${model.brand?.name?.toLowerCase() === 'hp' ? 'bg-sky-400' : 'bg-red-500'}`} />
+                      <span className={`w-2 h-2 rounded-full ${model.brand?.toLowerCase() === 'hp' ? 'bg-sky-400' : 'bg-red-500'}`} />
                       {model.name}
                     </button>
                   ))
@@ -429,7 +694,7 @@ Please let me know the pricing and delivery details. Thank you!`;
             </p>
             <button
               onClick={() => setSelectedProductModel(null)}
-              className="text-xs font-black text-slate-450 hover:text-slate-850 dark:hover:text-white cursor-pointer px-2 py-1"
+              className="text-xs font-black text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer px-2 py-1"
             >
               ✕
             </button>
@@ -440,8 +705,8 @@ Please let me know the pricing and delivery details. Thank you!`;
         {loading ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[1, 2, 3, 4, 5, 6].map((n) => (
-              <div key={n} className="glass-panel p-6 rounded-3xl bg-white dark:bg-slate-900/50 space-y-4 animate-pulse">
-                <div className="aspect-video rounded-2xl bg-slate-200 dark:bg-slate-800" />
+              <div key={n} className="glass-panel p-5 rounded-[24px] bg-white dark:bg-slate-900/50 space-y-4 animate-pulse">
+                <div className="aspect-square rounded-2xl bg-slate-200 dark:bg-slate-800" />
                 <div className="flex justify-between mt-4">
                   <div className="h-6 bg-slate-200 dark:bg-slate-800 rounded w-2/3" />
                   <div className="w-16 h-5 bg-slate-200 dark:bg-slate-800 rounded" />
@@ -462,90 +727,12 @@ Please let me know the pricing and delivery details. Thank you!`;
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               <AnimatePresence mode="popLayout">
                 {filteredParts.map((part) => {
-                  const Icon = getPartIcon(part.name);
-                  const brandName = part.brand?.name || "HP";
-                  const parentName = typeof part.product === 'object' && part.product ? part.product.name : "Genuine Model";
-                  
                   return (
-                    <motion.div
+                    <SparePartCard
                       key={part._id}
-                      layout
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      transition={{ duration: 0.3 }}
-                      className="glass-panel p-6 rounded-3xl border border-slate-200/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/50 hover:shadow-lg transition-all duration-300 flex flex-col justify-between group hover:-translate-y-1"
-                    >
-                      <div>
-                        {/* Image wrapper */}
-                        <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-950/80 border border-slate-100 dark:border-slate-800 flex items-center justify-center p-6 mb-4">
-                          {part.thumbnail?.url ? (
-                            <img
-                              src={part.thumbnail.url}
-                              alt={part.name}
-                              className="max-h-full object-contain transform group-hover:scale-105 transition-transform duration-350"
-                            />
-                          ) : (
-                            <Icon className="w-8 h-8 text-slate-400 dark:text-slate-600" />
-                          )}
-                          <span
-                            className={`absolute top-3 right-3 text-[9px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider ${
-                              brandName.toLowerCase() === "hp"
-                                ? "bg-sky-500/10 text-sky-600 dark:text-sky-400"
-                                : "bg-red-500/10 text-red-600 dark:text-red-400"
-                            }`}
-                          >
-                            {brandName} Genuine
-                          </span>
-                        </div>
-
-                        {/* Part Info */}
-                        <h3 className="text-base font-extrabold text-slate-800 dark:text-white line-clamp-1 group-hover:text-brand-blue dark:group-hover:text-brand-red transition-colors">
-                          {part.name}
-                        </h3>
-                        <div className="flex flex-col gap-0.5 mt-1">
-                          <p className="text-[11px] text-slate-450 dark:text-slate-500 font-bold">
-                            Part No (SKU): <span className="font-extrabold text-slate-700 dark:text-slate-350">{part.sku}</span>
-                          </p>
-                          <p className="text-[11px] text-slate-450 dark:text-slate-500 font-bold">
-                            Parent Model: <span className="font-extrabold text-slate-755 dark:text-slate-300">{parentName}</span>
-                          </p>
-                        </div>
-                        
-                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-3 leading-relaxed font-semibold">
-                          {part.shortDescription}
-                        </p>
-
-                        {/* Compatibility & Specs */}
-                        <div className="mt-4 p-3 bg-slate-50/50 dark:bg-slate-950/60 rounded-xl border border-slate-100 dark:border-slate-800/80">
-                          <span className="text-[10px] uppercase font-bold text-slate-450 tracking-wider block mb-1">
-                            Compatible Devices:
-                          </span>
-                          <p className="text-xs font-semibold text-slate-755 dark:text-slate-300">
-                            {getCompatibility(part)}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Actions */}
-                      <div className="mt-6 pt-4 border-t border-slate-200/40 dark:border-slate-800/40 flex items-center justify-between gap-4">
-                        <div className="flex flex-col">
-                          <span className="text-[10px] text-slate-450 uppercase font-semibold">Surat Store Status</span>
-                          <div className="flex items-center gap-1 mt-0.5 text-xs font-bold text-green-500">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>In Stock</span>
-                          </div>
-                        </div>
-                        
-                        <Link
-                          href={`/spare-parts/${part.slug}`}
-                          className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-950 hover:bg-brand-blue hover:text-white dark:hover:bg-brand-red border border-slate-200/40 dark:border-slate-800 text-xs font-bold transition-all flex items-center gap-1 group-hover:border-transparent cursor-pointer text-slate-700 dark:text-slate-250"
-                        >
-                          <span>Details</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </Link>
-                      </div>
-                    </motion.div>
+                      part={part}
+                      formatPrice={formatPrice}
+                    />
                   );
                 })}
               </AnimatePresence>
@@ -554,7 +741,7 @@ Please let me know the pricing and delivery details. Thank you!`;
             {/* Pagination Controls */}
             {totalPages > 1 && (
               <div className="flex flex-col sm:flex-row justify-between items-center gap-4 pt-8 border-t border-slate-200/40 dark:border-slate-800/40 mt-12">
-                <span className="text-xs font-bold text-slate-450 dark:text-slate-500">
+                <span className="text-xs font-bold text-slate-400 dark:text-slate-500">
                   Showing {Math.min((currentPage - 1) * limit + 1, totalParts)} to {Math.min(currentPage * limit, totalParts)} of {totalParts} spare parts
                 </span>
                 
@@ -562,7 +749,7 @@ Please let me know the pricing and delivery details. Thank you!`;
                   <button
                     onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                     disabled={currentPage === 1}
-                    className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-650 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-transparent dark:disabled:hover:bg-transparent transition-all cursor-pointer"
+                    className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-transparent dark:disabled:hover:bg-transparent transition-all cursor-pointer"
                     aria-label="Previous Page"
                   >
                     <ChevronLeft className="w-4 h-4" />
@@ -575,8 +762,8 @@ Please let me know the pricing and delivery details. Thank you!`;
                         onClick={() => setCurrentPage(page)}
                         className={`w-9 h-9 rounded-xl text-xs font-extrabold transition-all cursor-pointer flex items-center justify-center ${
                           currentPage === page
-                            ? "bg-brand-blue text-white shadow-md dark:bg-brand-red scale-105"
-                            : "bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-650 dark:text-slate-400 hover:border-slate-400 dark:hover:border-slate-600 hover:scale-102"
+                            ? "bg-gradient-to-r from-brand-blue to-brand-red text-white shadow-md scale-105"
+                            : "bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-400 dark:hover:border-slate-600 hover:scale-102"
                         }`}
                       >
                         {page}
@@ -587,7 +774,7 @@ Please let me know the pricing and delivery details. Thank you!`;
                   <button
                     onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
                     disabled={currentPage === totalPages}
-                    className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-650 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-transparent dark:disabled:hover:bg-transparent transition-all cursor-pointer"
+                    className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 disabled:hover:bg-transparent dark:disabled:hover:bg-transparent transition-all cursor-pointer"
                     aria-label="Next Page"
                   >
                     <ChevronRight className="w-4 h-4" />
