@@ -8,7 +8,7 @@ export const testimonialService = {
    * Purpose: Fetch client testimonials.
    */
   getAllTestimonials: async (): Promise<ApiResponse<GetTestimonialsResponseData>> => {
-    return axiosInstance.get('/testimonials');
+    return axiosInstance.get('/api/v1/testimonials');
   },
 };
 

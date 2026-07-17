@@ -15,7 +15,7 @@ export const authService = {
    * POST /auth/verify-otp
    */
   verifyOtp: async (email: string, otp: string): Promise<ApiResponse<{ resetToken: string }>> => {
-    return axiosInstance.post('/auth/verify-otp', { email, otp });
+    return axiosInstance.post('/api/v1/auth/verify-otp', { email, otp });
   },
 
   /**

@@ -8,7 +8,7 @@ export const cmsService = {
    * Purpose: Fetch hero slider, featured products, sections, and choose us options.
    */
   getCms: async (): Promise<ApiResponse<GetCmsResponseData>> => {
-    return axiosInstance.get('/cms');
+    return axiosInstance.get('/api/v1/cms');
   },
 };
 
