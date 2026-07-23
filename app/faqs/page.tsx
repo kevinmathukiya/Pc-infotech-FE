@@ -23,6 +23,7 @@ import {
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import toast, { Toaster } from "react-hot-toast";
+import { CONTACT_INFO, getWhatsAppLink } from "@/lib/constants/contact";
 
 interface FAQItem {
   question: string;
@@ -439,7 +440,7 @@ export default function FAQsPage() {
               
               <div className="flex flex-col gap-2.5">
                 <a
-                  href="tel:+919925435034"
+                  href={`tel:${CONTACT_INFO.phone}`}
                   className="px-5 py-3 rounded-xl bg-slate-950 dark:bg-white text-white dark:text-slate-950 text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm hover:scale-102"
                 >
                   <Phone className="w-3.5 h-3.5" />
@@ -447,7 +448,7 @@ export default function FAQsPage() {
                 </a>
                 
                 <a
-                  href="https://wa.me/9925435034?text=Hello%20PC%20Infotech!%20%F0%9F%91%8B%20I%20have%20an%20inquiry%20regarding%20IT%20repairs."
+                  href={getWhatsAppLink("Hello PC Infotech! 👋 I have an inquiry regarding IT repairs.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm hover:scale-102"

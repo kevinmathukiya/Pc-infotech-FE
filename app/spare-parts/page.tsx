@@ -21,6 +21,7 @@ import {
   ChevronRight,
   ArrowRight
 } from "lucide-react";
+import { getWhatsAppLink } from "@/lib/constants/contact";
 
 type CategoryFilter = "all" | "laptop" | "printer" | "camera" | "scanner";
 
@@ -792,7 +793,7 @@ export default function SparePartsPage() {
               No matching spare parts found. We stock 5,000+ HP & Canon spares.
             </p>
             <a
-              href="https://wa.me/9925435034?text=Hi%20PC%20Infotech,%20I'm%20looking%20for%20an%20unlisted%20HP/Canon%2520spare%20part.%20Please%20guide%20me."
+              href={getWhatsAppLink("Hi PC Infotech, I'm looking for an unlisted HP/Canon spare part. Please guide me.")}
               onClick={handleWhatsAppClick}
               target="_blank"
               rel="noopener noreferrer"

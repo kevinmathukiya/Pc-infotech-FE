@@ -6,6 +6,7 @@ import { Sparkles, ArrowLeft, ShoppingBag, ShieldCheck, HelpCircle, ChevronLeft,
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { getWhatsAppLink as getGlobalWhatsAppLink } from "@/lib/constants/contact";
 
 // ── Inline image gallery sub-component ────────────────────────────────────────
 function SparePartImageGallery({ images, partName }: { images: string[]; partName: string }) {
@@ -150,7 +151,7 @@ I'm interested in purchasing/inquiring about this original spare part:
 💰 Price Indicator: ${formatPrice(sparePart.price)}
 ━━━━━━━━━━━━━━━━━━━━
 Please let me know availability and store pickup/fitting timings. Thanks!`;
-    return `https://wa.me/9925435034?text=${encodeURIComponent(text)}`;
+    return getGlobalWhatsAppLink(text);
   };
 
   if (loading) {

@@ -15,6 +15,7 @@ import {
   MapPin, 
   Calendar 
 } from "lucide-react";
+import { getWhatsAppLink } from "@/lib/constants/contact";
 
 function ServiceRequestForm() {
   const searchParams = useSearchParams();
@@ -63,7 +64,7 @@ function ServiceRequestForm() {
     setSubmitted(true);
   };
 
-  const getWhatsAppLink = () => {
+  const getWhatsAppRequestLink = () => {
     const text = `Hello PC Infotech! 👋
 I would like to submit a formal service request:
 ━━━━━━━━━━━━━━━━━━━━
@@ -78,7 +79,7 @@ I would like to submit a formal service request:
 📅 Date: ${prefDate}
 ━━━━━━━━━━━━━━━━━━━━
 Please confirm my booking slot. Thanks!`;
-    return `https://wa.me/9925435034?text=${encodeURIComponent(text)}`;
+    return getWhatsAppLink(text);
   };
 
   return (
@@ -101,7 +102,7 @@ Please confirm my booking slot. Thanks!`;
             </p>
             <div className="pt-4 max-w-xs mx-auto">
               <a
-                href={getWhatsAppLink()}
+                href={getWhatsAppRequestLink()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-3.5 rounded-xl bg-[#25d366] hover:bg-[#20ba5a] text-white font-bold text-xs uppercase tracking-wider text-center flex items-center justify-center gap-2 shadow-lg shadow-green-500/10 cursor-pointer"

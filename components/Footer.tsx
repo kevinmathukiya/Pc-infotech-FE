@@ -8,6 +8,8 @@ import Logo from "./Logo";
 
 import { usePathname } from "next/navigation";
 
+import { CONTACT_INFO } from "@/lib/constants/contact";
+
 const quickLinks = [
   { label: "Home",          href: "/" },
   { label: "Our Services",  href: "/services" },
@@ -45,12 +47,12 @@ export default function Footer() {
             </p>
             {/* social / call strip */}
             <motion.a
-              href="tel:9925435034"
+              href={`tel:${CONTACT_INFO.phone}`}
               whileHover={{ scale: 1.04 }}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-brand-blue to-brand-red text-white text-xs font-bold shadow-lg shadow-brand-red/20 hover:shadow-brand-red/40 transition-all"
             >
               <Phone className="w-3.5 h-3.5" />
-              Call: 9925435034
+              Call: {CONTACT_INFO.phone}
             </motion.a>
           </motion.div>
 
@@ -95,11 +97,11 @@ export default function Footer() {
               {[
                 {
                   icon: MapPin,
-                  text: "103, 104 Green Plaza, New Adajan Road, Surat – 395009, Gujarat",
+                  text: "410, Navdi Bandar Rd, Near Athwa Arcade, Kharwawad, Athwa Gate, Surat, Gujarat 395001",
                 },
                 {
                   icon: Phone,
-                  text: "+91 99254 35034 / +91 84607 06458",
+                  text: CONTACT_INFO.formattedPhone,
                 },
                 {
                   icon: Briefcase,
@@ -107,7 +109,7 @@ export default function Footer() {
                 },
                 {
                   icon: Mail,
-                  text: "logolineenterprise@gmail.com",
+                  text: CONTACT_INFO.email,
                 },
               ].map(({ icon: Icon, text }) => (
                 <div key={text} className="flex gap-3 items-start group">

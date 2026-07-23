@@ -5,6 +5,7 @@ import { serviceService, IService } from "../../lib/api";
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { getWhatsAppLink as getGlobalWhatsAppLink } from "@/lib/constants/contact";
 import {
   Sparkles,
   ShieldCheck,
@@ -114,7 +115,7 @@ I would like to enquire about this service booking:
 📂 Category: ${service.serviceCategory}
 ━━━━━━━━━━━━━━━━━━━━
 Please let me know available slots and pricing details. Thanks!`;
-    return `https://wa.me/9925435034?text=${encodeURIComponent(text)}`;
+    return getGlobalWhatsAppLink(text);
   };
 
   const scrollBottomSlider = (direction: "left" | "right") => {

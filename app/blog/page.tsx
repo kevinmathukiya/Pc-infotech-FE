@@ -345,7 +345,7 @@ export default function BlogListPage() {
 
                 {/* Paginated Cards Container */}
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                  <AnimatePresence mode="wait">
+                  <AnimatePresence mode="popLayout">
                     {paginatedSliderBlogs.map((post, idx) => {
                       return (
                         <motion.div

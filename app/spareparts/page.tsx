@@ -14,6 +14,7 @@ import {
   CheckCircle2, 
   ExternalLink 
 } from "lucide-react";
+import { getWhatsAppLink as getGlobalWhatsAppLink } from "@/lib/constants/contact";
 
 interface SparePart {
   id: string;
@@ -145,7 +146,7 @@ I'm interested in purchasing this original spare part:
 🔧 Compatibility: ${part.compatibility}
 ━━━━━━━━━━━━━━━━━━━━
 Please let me know the pricing and delivery details. Thank you!`;
-    return `https://wa.me/9925435034?text=${encodeURIComponent(text)}`;
+    return getGlobalWhatsAppLink(text);
   };
 
   return (
@@ -288,7 +289,7 @@ Please let me know the pricing and delivery details. Thank you!`;
               No matching spare parts found. We stock 5,000+ HP & Canon spares.
             </p>
             <a
-              href="https://wa.me/9925435034?text=Hi%20PC%20Infotech,%20I'm%20looking%20for%20an%20unlisted%20HP/Canon%20spare%20part.%20Please%20guide%20me."
+              href={getGlobalWhatsAppLink("Hi PC Infotech, I'm looking for an unlisted HP/Canon spare part. Please guide me.")}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-block mt-4 text-xs font-bold text-brand-blue dark:text-brand-red hover:underline"

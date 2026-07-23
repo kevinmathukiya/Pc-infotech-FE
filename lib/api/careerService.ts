@@ -22,7 +22,7 @@ export interface GetCareersResponseData {
 }
 
 export const careerService = {
-  getAllCareers: async (params?: Record<string, any>): Promise<ApiResponse<GetCareersResponseData>> => {
+  getAllCareers: async (params?: Record<string, unknown>): Promise<ApiResponse<GetCareersResponseData>> => {
     return axiosInstance.get('/careers', { params });
   },
 

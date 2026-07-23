@@ -17,6 +17,7 @@ import {
   Globe,
   Compass
 } from "lucide-react";
+import { getWhatsAppLink as getGlobalWhatsAppLink } from "@/lib/constants/contact";
 
 export default function LocationsPage() {
   const router = useRouter();
@@ -123,7 +124,7 @@ I'm looking for HP/Canon service support for my device.
 🏥 Center Type: ${getBranchTypeText(loc.branchType)}
 ━━━━━━━━━━━━━━━━━━━━
 Please guide me with booking details or service availability. Thanks!`;
-    return `https://wa.me/9925435034?text=${encodeURIComponent(text)}`;
+    return getGlobalWhatsAppLink(text);
   };
 
   const getBranchTypeText = (type: string) => {

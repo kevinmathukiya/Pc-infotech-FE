@@ -17,6 +17,7 @@ import {
   Star,
 } from "lucide-react";
 import Link from "next/link";
+import { CONTACT_INFO } from "@/lib/constants/contact";
 import BrandBadges from "../components/BrandBadges";
 import TechIllustration from "../components/TechIllustration";
 
@@ -155,7 +156,7 @@ export default function Home() {
 
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.97 }}>
                   <a
-                    href="tel:9925435034"
+                    href={`tel:${CONTACT_INFO.phone}`}
                     className="group inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-brand-red text-white font-bold text-base shadow-lg shadow-brand-red/30 hover:shadow-brand-red/50 hover:bg-brand-red-dark transition-all pulse-action"
                   >
                     <Phone className="w-5 h-5" />
@@ -376,13 +377,13 @@ export default function Home() {
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <motion.a
-                href="tel:9925435034"
+                href={`tel:${CONTACT_INFO.phone}`}
                 whileHover={{ scale: 1.06 }}
                 whileTap={{ scale: 0.97 }}
                 className="inline-flex items-center gap-2.5 px-9 py-4 rounded-2xl bg-white text-brand-blue font-black text-base shadow-xl hover:shadow-2xl transition-all"
               >
                 <Phone className="w-5 h-5" />
-                <span>Call: 9925435034</span>
+                <span>Call: {CONTACT_INFO.phone}</span>
               </motion.a>
               <motion.div whileHover={{ scale: 1.06 }} whileTap={{ scale: 0.97 }}>
                 <Link

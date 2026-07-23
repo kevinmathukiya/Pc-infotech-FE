@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { Wrench, CheckCircle, Award, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { getWhatsAppLink } from "@/lib/constants/contact";
+
 export default function BrandBadges() {
   const router = useRouter();
 
@@ -158,7 +160,7 @@ export default function BrandBadges() {
                         Diagnostic Calculator
                       </a>
                       <a
-                        href={`https://wa.me/9925435034?text=Hi,%20I%20want%20to%20book%20a%20service%20for%20my%20${brand.name.includes("HP") ? "HP" : "Canon"}%20device.`}
+                        href={getWhatsAppLink(`Hi, I want to book a service for my ${brand.name.includes("HP") ? "HP" : "Canon"} device.`)}
                         onClick={handleWhatsAppClick}
                         target="_blank"
                         rel="noopener noreferrer"

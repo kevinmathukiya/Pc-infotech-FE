@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Menu, X, Phone, Sun, Moon, User, LogOut, Zap } from "lucide-react";
 import { motion, AnimatePresence, useScroll, useMotionValueEvent } from "framer-motion";
 import Logo from "./Logo";
+import { CONTACT_INFO } from "@/lib/constants/contact";
 
 interface NavItem {
   label: string;
@@ -161,14 +162,14 @@ export default function Navbar() {
                     exit={{ rotate: 90, opacity: 0, scale: 0.5 }}
                     transition={{ duration: 0.2 }}
                   >
-                    {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                    {theme === "dark" ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-slate-700" />}
                   </motion.div>
                 </AnimatePresence>
               </motion.button>
 
               {/* Call button */}
               <motion.a
-                href="tel:9925435034"
+                href={`tel:${CONTACT_INFO.phone}`}
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.97 }}
                 className="flex items-center gap-1.5 px-4 py-2 rounded-full border border-brand-blue/25 dark:border-brand-red/25 text-brand-blue dark:text-brand-red hover:bg-brand-blue hover:text-white dark:hover:bg-brand-red dark:hover:text-white transition-all text-xs font-bold shadow-sm"
@@ -212,7 +213,7 @@ export default function Navbar() {
                 onClick={toggleTheme}
                 className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
               >
-                {theme === "dark" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+                {theme === "dark" ? <Sun className="h-5 w-5 text-amber-400" /> : <Moon className="h-5 w-5 text-slate-700" />}
               </button>
               <motion.button
                 whileTap={{ scale: 0.9 }}
@@ -322,12 +323,12 @@ export default function Navbar() {
                   </Link>
                 )}
                 <a
-                  href="tel:9925435034"
+                  href={`tel:${CONTACT_INFO.phone}`}
                   onClick={() => setIsOpen(false)}
                   className="flex items-center justify-center gap-2 w-full py-3 rounded-2xl border-2 border-brand-blue dark:border-brand-red text-brand-blue dark:text-brand-red font-bold text-sm hover:bg-brand-blue dark:hover:bg-brand-red hover:text-white dark:hover:text-white transition-all"
                 >
                   <Phone className="h-4 w-4" />
-                  Call: 9925435034
+                  Call: {CONTACT_INFO.phone}
                 </a>
                 <div className="flex items-center justify-center gap-1.5 text-xs text-slate-400 font-semibold">
                   <Zap className="h-3 w-3 text-brand-red" />

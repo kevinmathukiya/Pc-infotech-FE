@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import DiagnosticWizard from "../../components/DiagnosticWizard";
 import { Sparkles, HelpCircle, ChevronDown, ChevronUp, ShieldCheck, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
+import { CONTACT_INFO } from "@/lib/constants/contact";
 
 interface FAQItem {
   question: string;
@@ -82,7 +83,7 @@ export default function DiagnosticPage() {
               Get Directions
             </Link>
             <a
-              href="tel:9925435034"
+              href={`tel:${CONTACT_INFO.phone}`}
               className="px-5 py-3 text-center rounded-xl bg-brand-red hover:bg-brand-red-dark text-white font-bold text-xs transition-all shadow-md"
             >
               Call support

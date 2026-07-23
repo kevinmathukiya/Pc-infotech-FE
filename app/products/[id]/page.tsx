@@ -6,6 +6,7 @@ import { Sparkles, ArrowLeft, CheckCircle2, ShoppingBag, ShieldCheck, HelpCircle
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
+import { getWhatsAppLink as getGlobalWhatsAppLink } from "@/lib/constants/contact";
 
 // ── Inline image gallery sub-component ──────────────────────────────────
 function ProductImageGallery({ images, productName }: { images: string[]; productName: string }) {
@@ -148,7 +149,7 @@ I'm interested in purchasing/inquiring about this hardware:
 💰 Price Indicator: ${formatPrice(product.price)}
 ━━━━━━━━━━━━━━━━━━━━
 Please let me know availability and store pickup/fitting timings. Thanks!`;
-    return `https://wa.me/9925435034?text=${encodeURIComponent(text)}`;
+    return getGlobalWhatsAppLink(text);
   };
 
   if (loading) {

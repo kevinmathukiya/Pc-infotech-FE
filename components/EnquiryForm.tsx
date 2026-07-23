@@ -5,6 +5,9 @@ import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Send, ExternalLink, Calendar, CheckSquare } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { axiosInstance } from "@/lib/api/axiosInstance";
+import { CONTACT_INFO, getWhatsAppLink } from "@/lib/constants/contact";
+
 export default function EnquiryForm() {
   const router = useRouter();
   const [formData, setFormData] = useState({
@@ -19,16 +22,30 @@ export default function EnquiryForm() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const saveInquiryToBackend = async () => {
+    try {
+      const validEmail = formData.email && formData.email.includes("@") ? formData.email.trim() : "customer@pcinfotech.in";
+      const cleanMobile = formData.mobile.replace(/\D/g, "");
+      const validMobile = cleanMobile.length >= 10 ? cleanMobile : (cleanMobile + "0000000000").slice(0, 10);
+      const validMessage = formData.message.trim().length >= 10
+        ? formData.message.trim()
+        : `${formData.message.trim()} - Website Inquiry Details`;
+
+      await axiosInstance.post("/contact", {
+        name: formData.name.trim() || "Website Visitor",
+        mobile: validMobile,
+        email: validEmail,
+        subject: "Website Service Enquiry",
+        message: validMessage,
+      });
+    } catch (err) {
+      console.error("Failed to save inquiry to backend database:", err);
+    }
+  };
+
   const handleWhatsAppSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.mobile || !formData.message) return;
-
-    const isLoggedIn = !!localStorage.getItem("userName");
-    if (!isLoggedIn) {
-      sessionStorage.setItem("redirectAfterLogin", window.location.pathname);
-      router.push("/auth");
-      return;
-    }
 
     const text = `Hi PC Infotech! 👋
 I have a service enquiry from your website:
@@ -38,20 +55,27 @@ I have a service enquiry from your website:
 📧 Email: ${formData.email || "Not Provided"}
 💬 Message: ${formData.message}
 ━━━━━━━━━━━━━━━━━━━━`;
-    
-    const url = `https://wa.me/9925435034?text=${encodeURIComponent(text)}`;
+
+    const url = getWhatsAppLink(text);
     window.open(url, "_blank");
     setSubmitted(true);
+
+    // Save to DB in background so Admin receives it in Contact Inbox without blocking popup
+    saveInquiryToBackend().catch((err) => console.error("Failed to save inquiry:", err));
   };
 
   const handleEmailSubmit = () => {
     if (!formData.name || !formData.mobile || !formData.message) return;
-    
+
     const subject = `Service Enquiry from ${formData.name}`;
     const body = `Name: ${formData.name}\nMobile: ${formData.mobile}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`;
-    
-    const mailtoUrl = `mailto:logolineenterprise@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    const mailtoUrl = `mailto:${CONTACT_INFO.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     window.location.href = mailtoUrl;
+    setSubmitted(true);
+
+    // Save to DB in background
+    saveInquiryToBackend().catch((err) => console.error("Failed to save inquiry:", err));
   };
 
   return (
@@ -68,7 +92,7 @@ I have a service enquiry from your website:
                 Get in Touch
               </h2>
               <p className="mt-4 text-slate-600 dark:text-slate-400">
-                Have a printer error or a slow laptop? Reach out or visit our store in Adajan, Surat. Our technicians are ready to assist you.
+                Have a printer error or a slow laptop? Reach out or visit our store in Athwa Gate, Surat. Our technicians are ready to assist you.
               </p>
             </div>
 
@@ -81,10 +105,10 @@ I have a service enquiry from your website:
                 <div>
                   <h4 className="text-base font-bold text-slate-900 dark:text-white">Store Address</h4>
                   <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 leading-normal">
-                    103, 104 Green Plaza, Near LP Savani School Circle, New Adajan Road, Surat 395009, Gujarat
+                    410, Navdi Bandar Rd, Near Athwa Arcade, Kharwawad, Athwa Gate, Surat, Gujarat 395001
                   </p>
                   <a
-                    href="https://maps.app.goo.gl/YkBiXHFgXdtRy64s8"
+                    href="https://www.google.com/maps/search/?api=1&query=410,+Navdi+Bandar+Rd,+Near+Athwa+Arcade,+Kharwawad,+Athwa+Gate,+Surat,+Gujarat+395001"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1 text-xs font-bold text-brand-red hover:underline mt-2"
@@ -103,10 +127,7 @@ I have a service enquiry from your website:
                 <div>
                   <h4 className="text-base font-bold text-slate-900 dark:text-white">Call Support</h4>
                   <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                    Direct Line: <a href="tel:9925435034" className="font-bold hover:text-brand-blue transition-colors">9925435034</a>
-                  </p>
-                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-0.5">
-                    Alternative: <a href="tel:8460706458" className="font-semibold hover:text-brand-blue transition-colors">8460706458</a>
+                    Direct Line: <a href={`tel:${CONTACT_INFO.phone}`} className="font-bold hover:text-brand-blue transition-colors">{CONTACT_INFO.phone}</a>
                   </p>
                 </div>
               </div>
@@ -119,8 +140,8 @@ I have a service enquiry from your website:
                 <div>
                   <h4 className="text-base font-bold text-slate-900 dark:text-white">Email Address</h4>
                   <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                    <a href="mailto:logolineenterprise@gmail.com" className="font-semibold hover:text-brand-red transition-colors">
-                      logolineenterprise@gmail.com
+                    <a href={`mailto:${CONTACT_INFO.email}`} className="font-semibold hover:text-brand-red transition-colors">
+                      {CONTACT_INFO.email}
                     </a>
                   </p>
                 </div>
@@ -191,7 +212,7 @@ I have a service enquiry from your website:
                       required
                       value={formData.mobile}
                       onChange={handleChange}
-                      placeholder="e.g. 9925435034"
+                      placeholder="e.g. 9999999999"
                       className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:border-brand-blue dark:focus:border-brand-red outline-none text-sm text-slate-800 dark:text-slate-100 transition-all font-semibold"
                     />
                   </div>

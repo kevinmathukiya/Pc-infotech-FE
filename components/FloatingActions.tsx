@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowUp } from "lucide-react";
 import { useRouter, usePathname } from "next/navigation";
+import { getWhatsAppLink } from "@/lib/constants/contact";
 
 export default function FloatingActions() {
   const router = useRouter();
@@ -41,7 +42,7 @@ export default function FloatingActions() {
     <div className="fixed bottom-6 right-6 z-40 flex flex-col gap-3">
       {/* WhatsApp Callout */}
       <a
-        href="https://wa.me/9925435034?text=Hi%20PC%20Infotech,%20I'm%20interested%20in%20your%20repair%20services.%20Please%20guide%20me."
+        href={getWhatsAppLink("Hi PC Infotech, I'm interested in your repair services. Please guide me.")}
         onClick={handleWhatsAppClick}
         target="_blank"
         rel="noopener noreferrer"

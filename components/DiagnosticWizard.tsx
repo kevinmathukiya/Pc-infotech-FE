@@ -18,6 +18,7 @@ import {
   Monitor,
   Video
 } from "lucide-react";
+import { getWhatsAppLink } from "@/lib/constants/contact";
 
 interface DiagnosticState {
   brand: string;
@@ -100,7 +101,7 @@ export default function DiagnosticWizard() {
     cause: "Needs inspection by PC Infotech engineers.",
   };
 
-  const getWhatsAppLink = () => {
+  const getDiagnosticWhatsAppLink = () => {
     const text = `Hello PC Infotech! 👋
 I have used your Interactive Diagnostic Tool. Here are my details:
 ━━━━━━━━━━━━━━━━━━━━
@@ -109,7 +110,7 @@ I have used your Interactive Diagnostic Tool. Here are my details:
 ⚠️ Issue: ${selections.issue}
 ━━━━━━━━━━━━━━━━━━━━
 Please schedule a diagnostic and repair check-up for me. Thanks!`;
-    return `https://wa.me/9925435034?text=${encodeURIComponent(text)}`;
+    return getWhatsAppLink(text);
   };
 
   return (
@@ -350,7 +351,7 @@ Please schedule a diagnostic and repair check-up for me. Thanks!`;
                     Reset & Restart
                   </button>
                   <a
-                    href={getWhatsAppLink()}
+                    href={getDiagnosticWhatsAppLink()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-1 py-3.5 rounded-xl bg-[#25d366] text-white font-bold hover:bg-[#20ba5a] transition-all text-sm flex items-center justify-center gap-2 shadow-lg shadow-green-500/10"

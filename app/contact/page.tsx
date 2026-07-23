@@ -23,14 +23,14 @@ export default function ContactPage() {
                   <span>Find Us in Surat</span>
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-normal">
-                  Our store is located in Green Plaza, Adajan. It is easily accessible with convenient parking facilities.
+                  Our store is located near Athwa Arcade, Athwa Gate, Surat. It is easily accessible with convenient parking facilities.
                 </p>
                 <div className="text-xs text-slate-500 space-y-1">
                   <span className="font-bold flex items-center gap-1 text-slate-700 dark:text-slate-300">
                     <MapPin className="w-3.5 h-3.5 text-brand-red" />
                     <span>Landmark:</span>
                   </span>
-                  <span>Near LP Savani School Circle, New Adajan Road, Surat, Gujarat.</span>
+                  <span>410, Navdi Bandar Rd, Near Athwa Arcade, Kharwawad, Athwa Gate, Surat, Gujarat 395001</span>
                 </div>
               </div>
 
@@ -51,14 +51,14 @@ export default function ContactPage() {
             <div className="md:col-span-8 h-96 min-h-[350px] rounded-2xl overflow-hidden border border-slate-200/50 dark:border-slate-800/80 shadow-md">
               <iframe
                 title="PC Infotech Store Location"
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3719.645063054173!2d72.78440787593673!3d21.196328380493863!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3be04c552084df99%3A0xc3b836d594bb8006!2sGreen%20Plaza%20Adajan!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin"
+                src="https://maps.google.com/maps?q=410,+Navdi+Bandar+Rd,+Near+Athwa+Arcade,+Kharwawad,+Athwa+Gate,+Surat,+Gujarat+395001&t=&z=16&ie=UTF8&iwloc=&output=embed"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen={true}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                className="grayscale opacity-90 dark:opacity-80 dark:invert transition-all"
+                className="w-full h-full transition-all"
               />
             </div>
           </div>

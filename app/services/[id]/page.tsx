@@ -5,6 +5,7 @@ import { serviceService, IService } from "../../../lib/api";
 import { ArrowLeft, Clock, Wrench, FileText, ShieldCheck, CheckCircle2, HelpCircle } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { getWhatsAppLink as getGlobalWhatsAppLink } from "@/lib/constants/contact";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -71,7 +72,7 @@ I would like to enquire about this service booking:
 📂 Category: ${service.serviceCategory}
 ━━━━━━━━━━━━━━━━━━━━
 Please let me know available slots and pricing details. Thanks!`;
-    return `https://wa.me/9925435034?text=${encodeURIComponent(text)}`;
+    return getGlobalWhatsAppLink(text);
   };
 
   if (loading) {
@@ -133,8 +134,8 @@ Please let me know available slots and pricing details. Thanks!`;
       <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1">
         <div className="grid lg:grid-cols-12 gap-12 items-start">
           
-          {/* Left Column: Fast Metrics & Booking CTAs */}
-          <div className="lg:col-span-4 space-y-6">
+          {/* Left Column on Desktop / Bottom on Mobile: Fast Metrics & Booking CTAs */}
+          <div className="lg:col-span-4 space-y-6 order-2 lg:order-1">
             <div className="glass-panel p-8 rounded-3xl border border-slate-200/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/50 space-y-6 shadow-md">
               <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider block">Service Specifications</span>
               
@@ -203,8 +204,8 @@ Please let me know available slots and pricing details. Thanks!`;
             )}
           </div>
 
-          {/* Right Column: In-depth servicing guidelines and FAQs */}
-          <div className="lg:col-span-8 space-y-8">
+          {/* Right Column on Desktop / Top on Mobile: In-depth servicing guidelines and FAQs */}
+          <div className="lg:col-span-8 space-y-8 order-1 lg:order-2">
             
             {/* Header info */}
             <div className="space-y-2">
