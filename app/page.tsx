@@ -70,10 +70,11 @@ export default function Home() {
 
   return (
     <div className="flex flex-col">
-      {/* ═══════════════════════════════════════════════ HERO */}
+      {/* HERO */}
       <section className="relative min-h-screen flex items-center overflow-hidden hero-bg">
         {/* Background Video */}
         <div className="absolute inset-0 z-0 overflow-hidden">
+          {/* Video element – plays from start and loops before the ending logo (cutting off the last 5 seconds) */}
           <video
             autoPlay
             loop
@@ -81,9 +82,18 @@ export default function Home() {
             playsInline
             poster="/video/hp_smart_tank_5000.jfif"
             className="w-full h-full object-cover"
+            onTimeUpdate={(e) => {
+              const video = e.currentTarget;
+              // If video reaches 8 seconds before the end (cutting off the logo), loop back to start (0s)
+              if (video.duration && video.currentTime >= video.duration - 8) {
+                video.currentTime = 0;
+              }
+            }}
           >
             <source src="/video/hp_smart_tank_5000.mp4" type="video/mp4" />
           </video>
+          {/* Overlay – dark tint so white/colored text is easy to read */}
+          <div className="absolute inset-0 bg-black/40 pointer-events-none" />
         </div>
 
         <motion.div
@@ -230,11 +240,9 @@ export default function Home() {
                   viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: i * 0.1, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
                   whileHover={{ scale: 1.05, y: -2 }}
-                  className={`flex flex-col lg:flex-row items-center text-center lg:text-left gap-3 lg:gap-4 px-2 lg:px-8 ${
-                    i < 4 ? "lg:border-r lg:border-white/15" : ""
-                  } ${
-                    i === 4 ? "col-span-2 md:col-span-1 lg:col-span-1" : ""
-                  }`}
+                  className={`flex flex-col lg:flex-row items-center text-center lg:text-left gap-3 lg:gap-4 px-2 lg:px-8 ${i < 4 ? "lg:border-r lg:border-white/15" : ""
+                    } ${i === 4 ? "col-span-2 md:col-span-1 lg:col-span-1" : ""
+                    }`}
                 >
                   <motion.div
                     whileHover={{ rotate: [0, -10, 10, 0] }}
@@ -299,11 +307,10 @@ export default function Home() {
                   className="flex flex-col h-full glass-panel p-7 rounded-3xl border border-slate-200/60 dark:border-slate-800/80 hover:border-brand-blue/30 dark:hover:border-brand-red/30 transition-all shadow-sm hover:shadow-xl hover:shadow-brand-blue/10 dark:hover:shadow-brand-red/10"
                 >
                   <motion.div
-                    className={`p-3.5 rounded-2xl w-fit mb-5 ${
-                      color === "blue"
+                    className={`p-3.5 rounded-2xl w-fit mb-5 ${color === "blue"
                         ? "bg-brand-blue/10 text-brand-blue"
                         : "bg-brand-red/10 text-brand-red"
-                    }`}
+                      }`}
                     whileHover={{ rotate: [0, -10, 10, 0] }}
                     transition={{ duration: 0.4 }}
                   >
