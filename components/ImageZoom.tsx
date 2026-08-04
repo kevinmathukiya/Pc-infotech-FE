@@ -31,6 +31,7 @@ export default function ImageZoom({
   };
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) return;
     if (!containerRef.current || !naturalSize.width || !naturalSize.height) return;
 
     const container = containerRef.current;
@@ -77,7 +78,6 @@ export default function ImageZoom({
       top: `${top}px`,
       width: `${lensW}px`,
       height: `${lensH}px`,
-      display: "block",
     });
 
     setZoomImgStyle({
@@ -88,10 +88,12 @@ export default function ImageZoom({
   };
 
   const handleMouseEnter = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) return;
     setShowZoom(true);
   };
 
   const handleMouseLeave = () => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) return;
     setShowZoom(false);
   };
 
