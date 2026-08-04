@@ -87,8 +87,9 @@ export default function Navbar() {
   };
   const handleSignOut = () => {
     localStorage.removeItem("userName");
-    localStorage.removeItem("token");
+    localStorage.removeItem("userToken");
     setUserName(null);
+    window.dispatchEvent(new Event("storage"));
     router.push("/");
   };
 

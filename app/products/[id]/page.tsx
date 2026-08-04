@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { getWhatsAppLink as getGlobalWhatsAppLink } from "@/lib/constants/contact";
+import ImageZoom from "@/components/ImageZoom";
 
 // ── Inline image gallery sub-component ──────────────────────────────────
 function ProductImageGallery({ images, productName }: { images: string[]; productName: string }) {
@@ -19,18 +20,12 @@ function ProductImageGallery({ images, productName }: { images: string[]; produc
     <div className="flex flex-col gap-4 w-full h-full">
       {/* Main viewer */}
       <div className="relative flex-1 flex items-center justify-center min-h-0">
-        <AnimatePresence mode="sync">
-          <motion.img
-            key={images[activeIndex]}
-            src={images[activeIndex]}
-            alt={`${productName} - image ${activeIndex + 1}`}
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.97 }}
-            transition={{ duration: 0.35, ease: "easeInOut" }}
-            className="absolute inset-0 w-full h-full object-contain"
-          />
-        </AnimatePresence>
+        <ImageZoom
+          src={images[activeIndex]}
+          alt={`${productName} - image ${activeIndex + 1}`}
+          containerClassName="absolute inset-0 w-full h-full"
+          className="object-contain"
+        />
 
         {/* Prev / Next arrows — only show if more than 1 image */}
         {images.length > 1 && (
@@ -220,7 +215,7 @@ Please let me know availability and store pickup/fitting timings. Thanks!`;
           {/* Left Column: Image Gallery */}
           <div className="lg:col-span-5 space-y-4">
             {/* Main Image Viewer */}
-            <div className="glass-panel rounded-[36px] border border-slate-200/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/50 shadow-md overflow-hidden relative aspect-square flex items-center justify-center p-8">
+            <div className="glass-panel rounded-[36px] border border-slate-200/50 dark:border-slate-800/80 bg-white dark:bg-slate-900/50 shadow-md relative aspect-square flex items-center justify-center p-8">
               <ProductImageGallery images={allImages} productName={product.name} />
             </div>
 
